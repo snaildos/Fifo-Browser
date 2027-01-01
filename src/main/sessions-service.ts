@@ -13,6 +13,7 @@ import { parseCrx } from '~/utils/crx';
 import { pathExists } from '~/utils/files';
 import { extractZip } from '~/utils/zip';
 import { requestPermission } from './dialogs/permissions';
+import { confirmExtensionInstall } from './extension-install';
 import { rimraf } from 'rimraf';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
 
@@ -201,6 +202,15 @@ export class SessionsService {
               console.log('Extension is already installed');
               return;
             }
+
+            // Any website can start a download, so nothing is installed unless
+            // the user agrees to it.
+            const confirmed = await confirmExtensionInstall(
+              window.win,
+              crxInfo.zip,
+              item.getURL(),
+            );
+            if (!confirmed) return;
 
             await extractZip(crxInfo.zip, path);
 
