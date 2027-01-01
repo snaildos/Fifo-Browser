@@ -1,5 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+import type { SecureDnsMode } from '~/utils/secure-dns';
+
 export interface ISearchEngine {
   name?: string;
   url?: string;
@@ -45,4 +47,6 @@ export interface ISettings {
   doNotTrack: boolean;
   topBarVariant: TopBarVariant;
   globalPrivacyControl: boolean;
+  secureDnsMode: SecureDnsMode;
+  secureDnsCustomUrl: string;
 }

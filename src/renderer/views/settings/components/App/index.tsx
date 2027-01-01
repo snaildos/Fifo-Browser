@@ -11,6 +11,7 @@ import { About } from '../About';
 import { Party } from '../Party';
 import { Performance } from '../Performance';
 import { Other } from '../Other';
+import { SecureDns } from '../SecureDns';
 import store from '../../store';
 import { NavigationDrawer } from '~/renderer/components/NavigationDrawer';
 import { Button } from '~/renderer/components/Button';
@@ -269,6 +270,9 @@ export default observer(() => {
           <MenuItem icon={ICON_SHIELD} section="privacy">
             Privacy
           </MenuItem>
+          <MenuItem icon={ICON_SHIELD} section="secure-dns">
+            Secure DNS
+          </MenuItem>
           <MenuItem icon={ICON_DASHBOARD} section="party">
             Third Party
           </MenuItem>
@@ -296,6 +300,7 @@ export default observer(() => {
             {selectedSection === 'downloads' && <Downloads />}
             {selectedSection === 'performance' && <Performance />}
             {selectedSection === 'privacy' && <Privacy />}
+            {selectedSection === 'secure-dns' && <SecureDns />}
             {selectedSection === 'party' && <Party />}
             {selectedSection === 'about' && <About />}
             {selectedSection === 'other' && <Other />}

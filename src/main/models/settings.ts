@@ -12,6 +12,7 @@ import { getPath, makeId } from '~/utils';
 import { EventEmitter } from 'events';
 import { runAdblockService, stopAdblockService } from '../services/adblock';
 import { Application } from '../application';
+import { applySecureDns } from '../secure-dns';
 import { WEBUI_BASE_URL } from '~/constants/files';
 import { ISettings } from '~/interfaces';
 
@@ -127,6 +128,8 @@ export class Settings extends EventEmitter {
         }
       });
     }
+
+    applySecureDns(this.object);
 
     const contexts = [
       Application.instance.sessions.view,

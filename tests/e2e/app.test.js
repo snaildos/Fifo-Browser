@@ -420,6 +420,27 @@ test('serves its own pages quickly', async () => {
   assert.ok(median < 100, `${script} took ${median.toFixed(1)} ms to serve`);
 });
 
+test('has a Secure DNS page that reports a server it cannot use', async () => {
+  await tab.send('Page.navigate', { url: 'fifo://settings' });
+  await waitFor('the Secure DNS page', () =>
+    tab.eval(`(() => {
+      [...document.querySelectorAll('div')]
+        .filter((x) => x.textContent === 'Secure DNS').pop()?.click();
+      return !!document.getElementById('secure-dns-state');
+    })()`),
+  );
+
+  const choose = (secureDnsMode, secureDnsCustomUrl = '') =>
+    tab.eval(`window.postMessage({ type: 'save-settings', data: JSON.stringify(
+      ${JSON.stringify({ secureDnsMode, secureDnsCustomUrl })}) }, '*')`);
+
+  await choose('custom', 'https://doh.invalid/dns-query');
+  await waitFor('the status', async () =>
+    (await tab.eval(`document.body.innerText`)).includes('Not working'),
+  );
+  await choose('automatic');
+});
+
 test('no IPC from Fifo itself was refused', () => {
   assert.doesNotMatch(
     fs.readFileSync(join(dir, 'fifo.log'), 'utf8'),

@@ -69,6 +69,8 @@ export const DEFAULT_SETTINGS: ISettings = {
   autoplay: true,
   hardwareacceleration: true,
   globalPrivacyControl: true,
+  secureDnsMode: 'automatic',
+  secureDnsCustomUrl: '',
   topBarVariant: 'default',
   invisibleTabs: undefined,
   changelog: undefined,
