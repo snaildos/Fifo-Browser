@@ -11,6 +11,7 @@ import { ToolbarButton } from '../ToolbarButton';
 import { StyledAddressBar, InputContainer, Input, Text } from './style';
 import { ICON_SEARCH } from '~/renderer/constants';
 import { SiteButtons } from '../SiteButtons';
+import { SecurityIndicator } from '../SecurityIndicator';
 import { DEFAULT_TITLEBAR_HEIGHT } from '~/constants/design';
 import { NEWTAB_URL } from '~/constants/tabs';
 
@@ -179,6 +180,7 @@ export const AddressBar = observer(() => {
         inhertTextColor
         iconStyle={{ transform: 'scale(-1,1)' }}
       />
+      <SecurityIndicator />
       <InputContainer>
         <Input
           ref={(r) => (store.inputRef = r)}

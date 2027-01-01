@@ -1,16 +1,13 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { BrowserView, app } from 'electron';
-import { ipcMain } from '~/main/ipc';
 import { URL } from 'url';
 import { getViewMenu } from './menus/view';
 import { AppWindow } from './windows';
 import { IHistoryItem, IBookmark } from '~/interfaces';
-import {
-  ERROR_PROTOCOL,
-  NETWORK_ERROR_HOST,
-  WEBUI_BASE_URL,
-} from '~/constants/files';
+import { WEBUI_BASE_URL } from '~/constants/files';
+import { getSecurityState, SecurityState } from '~/utils/security';
+import { getErrorPageScript, isCertificateError } from './error-page';
 import { NEWTAB_URL } from '~/constants/tabs';
 import {
   ZOOM_FACTOR_MIN,
@@ -34,10 +31,6 @@ export class View {
   public favicon = '';
   public color = '';
   public incognito = false;
-
-  public errorURL = '';
-
-  private hasError = false;
 
   private readonly window: AppWindow;
 
@@ -108,10 +101,6 @@ export class View {
       },
     );
 
-    ipcMain.handle(`get-error-url-${this.id}`, async () => {
-      return this.errorURL;
-    });
-
     this.webContents.on('context-menu', (e, params) => {
       const menu = getViewMenu(this.window, params, this.webContents);
       menu.popup();
@@ -133,6 +122,7 @@ export class View {
 
     this.webContents.addListener('did-navigate', async (e, url) => {
       this.browserView.setBackgroundColor('#FFFFFFFF');
+      this.emitSecurity(getSecurityState(url), url);
       this.emitEvent('did-navigate', url);
       await this.addHistoryItem(url);
       await this.updateURL(url);
@@ -167,7 +157,6 @@ export class View {
 
     this.webContents.addListener('did-start-loading', async () => {
       this.browserView.setBackgroundColor('#FFFFFFFF');
-      this.hasError = false;
       this.updateNavigationState();
       this.emitEvent('loading', true);
       await this.updateURL(this.webContents.getURL());
@@ -212,19 +201,30 @@ export class View {
       return { action: 'allow' };
     });
 
+    // Certificate errors arrive here too, as Electron rejects them by default.
     this.webContents.addListener(
       'did-fail-load',
       async (e, errorCode, errorDescription, validatedURL, isMainFrame) => {
         console.error(errorCode, errorDescription, validatedURL, isMainFrame);
         // ignore -3 (ABORTED) - An operation was aborted (due to user action).
         if (isMainFrame && errorCode !== -3) {
-          this.errorURL = validatedURL;
+          // Otherwise the error page's title and address are written over the
+          // previous page's history entry.
+          this.lastHistoryId = '';
 
-          this.hasError = true;
-
-          await this.webContents.loadURL(
-            `${ERROR_PROTOCOL}://${NETWORK_ERROR_HOST}/${errorCode}`,
+          this.emitSecurity(
+            isCertificateError(errorCode) ? 'insecure' : 'none',
+            validatedURL,
           );
+
+          try {
+            await this.webContents.executeJavaScript(
+              getErrorPageScript(errorCode, errorDescription, validatedURL),
+            );
+          } catch (err) {
+            // The tab was closed or navigated away.
+            console.error(err);
+          }
         }
       },
     );
@@ -269,28 +269,6 @@ export class View {
         e.preventDefault();
       }
     });
-
-    const { object: settings } = Application.instance.settings;
-    if (settings.ignoreCertificate == false) {
-      app.commandLine.appendSwitch('ignore-certificate-errors');
-      this.webContents.addListener(
-        'certificate-error',
-        async (
-          event: Electron.Event,
-          url: string,
-          error: string,
-          certificate: Electron.Certificate,
-          callback: Function,
-        ) => {
-          event.preventDefault();
-          this.errorURL = url;
-          await this.webContents.loadURL(
-            `${ERROR_PROTOCOL}://${NETWORK_ERROR_HOST}/${error}`,
-          );
-          callback(false);
-        },
-      );
-    }
 
     this.webContents.addListener('media-started-playing', () => {
       this.emitEvent('media-playing', true);
@@ -374,7 +352,6 @@ export class View {
     if (
       url !== this.lastUrl &&
       !url.startsWith(WEBUI_BASE_URL) &&
-      !url.startsWith(`${ERROR_PROTOCOL}://`) &&
       !this.incognito
     ) {
       const historyItem: IHistoryItem = {
@@ -406,7 +383,7 @@ export class View {
   public updateURL = async (url: string) => {
     if (this.lastUrl === url) return;
 
-    this.emitEvent('url-updated', this.hasError ? this.errorURL : url);
+    this.emitEvent('url-updated', url);
 
     this.lastUrl = url;
 
@@ -421,11 +398,14 @@ export class View {
     this.updateUIpage(url);
   };
 
+  // The address is sent too, so the toolbar never shows one site's state
+  // beside another site's address.
+  private emitSecurity(state: SecurityState, url: string) {
+    this.emitEvent('security-updated', { state, url });
+  }
+
   public updateUIpage(url: string) {
-    this.window.send(
-      'is-ui-page',
-      url.startsWith(WEBUI_BASE_URL) || url.startsWith(NETWORK_ERROR_HOST),
-    );
+    this.window.send('is-ui-page', url.startsWith(WEBUI_BASE_URL));
   }
 
   public updateBookmark() {

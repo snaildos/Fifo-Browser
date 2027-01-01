@@ -3,8 +3,7 @@
 import { ipcRenderer, webFrame } from 'electron';
 
 import AutoComplete from './models/auto-complete';
-import { getTheme } from '~/utils/themes';
-import { ERROR_PROTOCOL, WEBUI_BASE_URL } from '~/constants/files';
+import { WEBUI_BASE_URL } from '~/constants/files';
 import { injectChromeWebstoreInstallButton } from './chrome-webstore';
 import { contextBridge } from 'electron';
 const tabId = ipcRenderer.sendSync('get-webcontents-id');
@@ -139,10 +138,7 @@ if (
 }
 
 const settings = ipcRenderer.sendSync('get-settings-sync');
-if (
-  window.location.href.startsWith(WEBUI_BASE_URL) ||
-  window.location.protocol === `${ERROR_PROTOCOL}:`
-) {
+if (window.location.href.startsWith(WEBUI_BASE_URL)) {
   (async function () {
     contextBridge.exposeInMainWorld('process', process);
     contextBridge.exposeInMainWorld('settings', settings);
@@ -152,13 +148,7 @@ if (
       }
       return undefined;
     });
-    if (window.location.pathname.startsWith('//network-error')) {
-      contextBridge.exposeInMainWorld('theme', getTheme(settings.theme));
-      contextBridge.exposeInMainWorld(
-        'errorURL',
-        await ipcRenderer.invoke(`get-error-url-${tabId}`),
-      );
-    } else if (hostname.startsWith('history')) {
+    if (hostname.startsWith('history')) {
       contextBridge.exposeInMainWorld('getHistory', async () => {
         return await ipcRenderer.invoke(`history-get`);
       });

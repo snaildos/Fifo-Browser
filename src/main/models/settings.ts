@@ -3,6 +3,7 @@
 import { nativeTheme, dialog, app } from 'electron';
 import { ipcMain, isTrustedSender } from '~/main/ipc';
 
+import { ISearchEngine } from '~/interfaces';
 import { DEFAULT_SETTINGS, DEFAULT_SEARCH_ENGINES } from '~/constants';
 
 import { promises } from 'fs';
@@ -176,6 +177,13 @@ export class Settings extends EventEmitter {
       if (typeof json.version === 'string' || json.version === 1) {
         json.searchEngines = DEFAULT_SEARCH_ENGINES;
       }
+
+      // Earlier versions saved a suggestions address that is not a URL.
+      json.searchEngines?.forEach((engine: ISearchEngine) => {
+        if (engine.keywordsUrl === 'duckduckgo.com') {
+          engine.keywordsUrl = DEFAULT_SEARCH_ENGINES[0].keywordsUrl;
+        }
+      });
 
       if (json.themeAuto === undefined) {
         json.themeAuto = true;

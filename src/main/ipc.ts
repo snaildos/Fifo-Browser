@@ -9,7 +9,7 @@
 import { app, ipcMain as electronIpcMain } from 'electron';
 import { join, sep } from 'path';
 import { fileURLToPath, URL } from 'url';
-import { ERROR_PROTOCOL, WEBUI_PROTOCOL } from '~/constants/files';
+import { WEBUI_PROTOCOL } from '~/constants/files';
 
 type IpcEvent = Electron.IpcMainEvent | Electron.IpcMainInvokeEvent;
 
@@ -80,11 +80,7 @@ const isAllowedForAnySender = (
     );
   }
 
-  // The network error page asking which address failed.
-  return (
-    channel === `get-error-url-${e.sender.id}` &&
-    parseSenderURL(e)?.protocol === `${ERROR_PROTOCOL}:`
-  );
+  return false;
 };
 
 const isAllowed = (channel: string, e: IpcEvent, args: any[]) => {

@@ -18,7 +18,7 @@ import { IBrowserAction } from '../models';
 import { NEWTAB_URL } from '~/constants/tabs';
 import { IURLSegment } from '~/interfaces/urls';
 import { BookmarkBarStore } from './bookmark-bar';
-import { NETWORK_ERROR_HOST, WEBUI_BASE_URL } from '~/constants/files';
+import { WEBUI_BASE_URL } from '~/constants/files';
 
 export class Store {
   public settings = new SettingsStore(this);
@@ -224,8 +224,7 @@ export class Store {
 
     ipcRenderer.on('update-navigation-state-ui', (e, url) => {
       var url = url.url;
-      this.isUIpage =
-        url.startsWith(WEBUI_BASE_URL) || url.startsWith(NETWORK_ERROR_HOST);
+      this.isUIpage = url.startsWith(WEBUI_BASE_URL);
     });
 
     ipcRenderer.on('fullscreen', (e, fullscreen: boolean) => {

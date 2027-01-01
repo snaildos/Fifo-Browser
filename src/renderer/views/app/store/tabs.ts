@@ -171,6 +171,8 @@ export class TabsStore {
         if (event === 'pinned') tab.isPinned = args[0];
         if (event === 'credentials') tab.hasCredentials = args[0];
 
+        if (event === 'security-updated') tab.security = args[0];
+
         if (event === 'url-updated') {
           const [url] = args;
           tab.url = url;
