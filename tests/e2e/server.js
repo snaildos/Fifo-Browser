@@ -38,6 +38,14 @@ const startServers = async () => {
       return response.end(extension.crx);
     }
 
+    if (pathname === '/report.txt') {
+      response.writeHead(200, {
+        'Content-Type': 'text/plain',
+        'Content-Disposition': 'attachment; filename=report.txt',
+      });
+      return response.end('report');
+    }
+
     // A page that tries to install an extension with no click at all.
     const body =
       pathname === '/drive-by'

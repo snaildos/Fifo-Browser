@@ -31,12 +31,14 @@ dialog.showMessageBox = async (...args) => {
 // Trust the test certificate on some test hosts only. Everything else, bad.test
 // included, is left to Chromium (-3).
 app.whenReady().then(() => {
-  session
-    .fromPartition('persist:view')
-    .setCertificateVerifyProc((request, callback) => {
-      const ours =
-        new X509Certificate(request.certificate.data).fingerprint256 ===
-        fingerprint;
-      callback(ours && TRUSTED_HOSTS.includes(request.hostname) ? 0 : -3);
-    });
+  for (const partition of ['persist:view', 'view_incognito']) {
+    session
+      .fromPartition(partition)
+      .setCertificateVerifyProc((request, callback) => {
+        const ours =
+          new X509Certificate(request.certificate.data).fingerprint256 ===
+          fingerprint;
+        callback(ours && TRUSTED_HOSTS.includes(request.hostname) ? 0 : -3);
+      });
+  }
 });

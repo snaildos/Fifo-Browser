@@ -5,9 +5,10 @@ const assert = require('node:assert');
 const fs = require('fs');
 const { tmpdir } = require('os');
 const { join } = require('path');
+const { ElectronBlocker } = require('@ghostery/adblocker-electron');
 const { electronStub, load } = require('../helpers/ts');
 const { startServers } = require('./server');
-const { launch, waitFor, sleep } = require('./driver');
+const { launch, waitFor, sleep, APP_DIR } = require('./driver');
 
 electronStub.app = { getPath: () => tmpdir() };
 const { DEFAULT_SEARCH_ENGINES } = load('constants/settings');
@@ -86,6 +87,11 @@ test.before(async () => {
       searchEngines: engines,
     }),
   );
+
+  // The ad blocker loads this cached list in place of downloading the real one.
+  const blocker = ElectronBlocker.parse('/blocked-ad.js');
+  fs.mkdirSync(join(dir, 'profile/adblock'));
+  fs.writeFileSync(join(dir, 'profile/adblock/cache.dat'), blocker.serialize());
 
   web = await startServers();
   await start();
@@ -320,6 +326,98 @@ test('keeps bookmarks, cookies and extensions after a restart', async () => {
 
   await visit('https://secure.test/', 'Page on secure.test');
   assert.match(await tab.eval('document.cookie'), /kept=yes/);
+});
+
+const adIsBlocked = (page) =>
+  page.eval('fetch("/blocked-ad.js").then(() => false, () => true)');
+
+// Records what the window is told about downloads, then starts one.
+const download = async (windowPage, page) => {
+  await windowPage.eval(`(() => {
+    window.downloadsSeen = [];
+    ${IPC}.on('download-started', (e, item) => downloadsSeen.push(item.fileName));
+  })()`);
+  await page.eval('location.href = "/report.txt"');
+  return waitFor('the window to hear of the download', () =>
+    windowPage.eval('downloadsSeen[0]'),
+  );
+};
+
+let incognitoUI;
+let incognitoTab;
+
+test('blocks ads', async () => {
+  await visit('https://secure.test/', 'Page on secure.test');
+  assert.equal(await adIsBlocked(tab), true);
+});
+
+test('blocks ads in incognito windows too', async () => {
+  const known = new Set((await fifo.targets()).map((x) => x.id));
+  await ui.eval(`${IPC}.send('create-window', true)`);
+  incognitoUI = await fifo.page(
+    'the incognito window',
+    (url, id) => !known.has(id) && url.endsWith('/build/app.html'),
+  );
+  incognitoTab = await fifo.page(
+    'an incognito tab',
+    (url, id) => !known.has(id) && isTab(url),
+  );
+
+  await incognitoTab.send('Page.navigate', { url: 'https://secure.test/' });
+  await waitFor('the page', () =>
+    incognitoTab.eval('document.title === "Page on secure.test"'),
+  );
+  assert.equal(await adIsBlocked(incognitoTab), true);
+});
+
+test('tells the window when a download starts', async () => {
+  assert.match(await download(ui, tab), /^report/);
+});
+
+test('tells an incognito window about its downloads', async () => {
+  assert.match(await download(incognitoUI, incognitoTab), /^report/);
+});
+
+// Issue #270. The limits are far above what is normal (under 100 ms a page and
+// a few ms a file), so that slow CI machines pass but a real regression fails.
+test('serves its own pages quickly', async () => {
+  for (const name of ['settings', 'history', 'bookmarks', 'newtab']) {
+    await tab.send('Page.navigate', { url: `fifo://${name}` });
+    await waitFor(`${name} to render`, () =>
+      tab.eval(`location.host === "${name}" && document.readyState === "complete"
+        && document.getElementById("app")?.childElementCount > 0`),
+    );
+    const ready = await tab.eval(
+      'performance.getEntriesByType("navigation")[0].domContentLoadedEventEnd',
+    );
+    assert.ok(ready < 2000, `${name} took ${Math.round(ready)} ms`);
+  }
+
+  // The largest script a page can load.
+  const build = join(APP_DIR, 'build');
+  const [script] = fs
+    .readdirSync(build)
+    .filter((x) => x.endsWith('.bundle.js') && !/main|preload/.test(x))
+    .sort(
+      (a, b) =>
+        fs.statSync(join(build, b)).size - fs.statSync(join(build, a)).size,
+    );
+
+  const { median, bytes } = await tab.eval(`(async () => {
+    const times = [];
+    let bytes = 0;
+    for (let i = 0; i < 20; i++) {
+      const start = performance.now();
+      const response = await fetch('/${script}', { cache: 'no-store' });
+      bytes = (await response.arrayBuffer()).byteLength;
+      times.push(performance.now() - start);
+    }
+    times.sort((a, b) => a - b);
+    return { median: times[10], bytes };
+  })()`);
+
+  assert.equal(bytes, fs.statSync(join(build, script)).size);
+  assert.ok(median < 100, `${script} took ${median.toFixed(1)} ms to serve`);
 });
 
 test('no IPC from Fifo itself was refused', () => {

@@ -120,7 +120,7 @@ const launch = async (dir, resolverRules) => {
 
   const page = async (what, match) => {
     const target = await waitFor(what, async () =>
-      (await targets()).find((x) => match(x.url)),
+      (await targets()).find((x) => match(x.url, x.id)),
     );
     const socket = new WebSocket(target.webSocketDebuggerUrl);
     await new Promise((done, fail) => {
@@ -153,4 +153,4 @@ const launch = async (dir, resolverRules) => {
   return { page, targets, close };
 };
 
-module.exports = { launch, waitFor, sleep };
+module.exports = { launch, waitFor, sleep, APP_DIR };
