@@ -15,12 +15,25 @@ import {
 } from './style';
 import { INewsItem } from '~/interfaces/news-item';
 
+// Returns an empty string if the feed has no usable date.
+const formatDate = (value: string) => {
+  const date = new Date(value);
+  if (!value || isNaN(date.getTime())) return '';
+
+  return date.toLocaleDateString([], {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  });
+};
+
 export const NewsItem = observer(({ item }: { item: INewsItem }) => {
   // eslint-disable-next-line prefer-const
   let [img, setImg] = React.useState('');
 
   const image = new Image();
   const src = item.urlToImage;
+  const date = formatDate(item.publishedAt);
 
   image.onload = () => {
     setImg(src);
@@ -39,7 +52,10 @@ export const NewsItem = observer(({ item }: { item: INewsItem }) => {
         <Description>{item.description}</Description>
         <Fill />
         <Footer>
-          <Source>{item.source.name}</Source>
+          <Source>
+            {item.source.name}
+            {date && ` · ${date}`}
+          </Source>
         </Footer>
       </Info>
     </StyledNewsItem>
