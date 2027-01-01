@@ -4,7 +4,7 @@ import * as React from 'react';
 import { observer } from 'mobx-react-lite';
 
 import store from '../../store';
-import { isURL } from '~/utils';
+import { isURL, getSearchUrl } from '~/utils';
 import { callViewMethod } from '~/utils/view';
 import { ipcRenderer } from 'electron';
 import { ToolbarButton } from '../ToolbarButton';
@@ -88,7 +88,7 @@ const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
             : `https://${value}`
           : value;
     } else {
-      url = store.settings.searchEngine.url.replace('%s', value);
+      url = getSearchUrl(store.settings.searchEngine.url, value);
     }
 
     store.tabs.selectedTab.addressbarValue = url;

@@ -40,27 +40,50 @@ if (process.env.ENABLE_EXTENSIONS) {
     './src/preloads/extensions-preload';
 }
 
+// The main bundle compiles sooner than the dev server starts listening, and
+// Electron shows a blank window if it loads a page before then.
+const waitForDevServer = async () => {
+  for (;;) {
+    try {
+      await fetch('http://localhost:4444/app.html');
+      return;
+    } catch (e) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+};
+
+const restartElectron = () => {
+  if (electronProcess) {
+    try {
+      if (process.platform === 'win32') {
+        execSync(`taskkill /pid ${electronProcess.pid} /f /t`);
+      } else {
+        electronProcess.kill();
+      }
+
+      electronProcess = null;
+    } catch (e) {}
+  }
+
+  electronProcess = spawn('npm', ['start'], {
+    shell: true,
+    env: process.env,
+    stdio: 'inherit',
+  });
+};
+
 if (process.env.START === '1') {
+  let latestBuild = 0;
+
   mainConfig.plugins.push({
     apply: (compiler) => {
-      compiler.hooks.afterEmit.tap('AfterEmitPlugin', () => {
-        if (electronProcess) {
-          try {
-            if (process.platform === 'win32') {
-              execSync(`taskkill /pid ${electronProcess.pid} /f /t`);
-            } else {
-              electronProcess.kill();
-            }
+      compiler.hooks.afterEmit.tap('AfterEmitPlugin', async () => {
+        const build = ++latestBuild;
+        await waitForDevServer();
 
-            electronProcess = null;
-          } catch (e) {}
-        }
-
-        electronProcess = spawn('npm', ['start'], {
-          shell: true,
-          env: process.env,
-          stdio: 'inherit',
-        });
+        // A newer build while waiting takes care of the launch.
+        if (build === latestBuild) restartElectron();
       });
     },
   });

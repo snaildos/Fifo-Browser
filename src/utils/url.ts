@@ -44,3 +44,7 @@ export const prefixHttp = (url: string): string => {
   url = url.trim();
   return url.includes('://') ? url : `http://${url}`;
 };
+
+// The query must be encoded, or characters such as # and & cut it short.
+export const getSearchUrl = (template: string, query: string) =>
+  template.replace('%s', encodeURIComponent(query));

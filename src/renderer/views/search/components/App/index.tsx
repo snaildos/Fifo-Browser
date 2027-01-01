@@ -5,6 +5,7 @@ import { observer } from 'mobx-react-lite';
 import { ThemeProvider } from 'styled-components';
 
 import { StyledApp, Input, CurrentIcon, SearchBox } from './style';
+import { getSearchUrl } from '~/utils';
 import store from '../../store';
 import { callViewMethod } from '~/utils/view';
 import { ipcRenderer } from 'electron';
@@ -29,7 +30,7 @@ const onKeyPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
 
     if (suggestion) {
       if (suggestion.isSearch) {
-        url = store.searchEngine.url.replace('%s', text);
+        url = getSearchUrl(store.searchEngine.url, text);
       } else if (text.indexOf('://') === -1) {
         url = `http://${text}`;
       }

@@ -17,7 +17,7 @@ export const requestURL = (url: string): Promise<ResponseDetails> =>
 
     const req = request(options, (res) => {
       let data = '';
-      res.setEncoding('binary');
+      res.setEncoding('utf8');
 
       res.on('data', (chunk) => {
         data += chunk;

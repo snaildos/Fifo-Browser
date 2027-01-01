@@ -219,7 +219,8 @@ if (window.location.href.startsWith(WEBUI_BASE_URL)) {
 
   ipcRenderer.on('update-settings', async (e, data) => {
     await webFrame.executeJavaScript(
-      `window.updateSettings(${JSON.stringify(data)})`,
+      // Not defined until the page's store has loaded, or on pages without one.
+      `window.updateSettings?.(${JSON.stringify(data)})`,
     );
   });
 
