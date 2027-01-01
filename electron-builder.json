@@ -6,6 +6,9 @@
   },
   "generateUpdatesFilesForAllChannels": true,
   "asar": true,
+  "electronFuses": {
+    "enableCookieEncryption": true
+  },
   "directories": {
     "output": "dist",
     "buildResources": "static/icons"
