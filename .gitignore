@@ -15,3 +15,4 @@ chunks-entries-map.json
 .yarn/cache
 yarn.lock
 .yarn/install-state.gz
+test-artifacts
