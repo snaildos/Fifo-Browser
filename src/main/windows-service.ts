@@ -39,7 +39,10 @@ export class WindowsService {
         },
         selectTab: (tab, window) => {
           const win = this.list.find((x) => x.win.id === window.id);
-          if (win) win.viewManager.select(tab.id, true);
+          // The library also calls this when Fifo selects a tab itself.
+          // Selecting it again would loop forever.
+          if (!win || win.viewManager.selectedId === tab.id) return;
+          win.viewManager.select(tab.id, true);
           win.send('select-tab-id', tab.id);
         },
         removeTab: (tab, window) => {
