@@ -6,7 +6,7 @@ import { centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 import { ICON_CLOSE } from '~/renderer/constants/icons';
 
-export const Remove = styled.div`
+export const Remove = styled.div<{ theme?: ITheme }>`
   height: 16px;
   width: 16px;
   cursor: pointer;

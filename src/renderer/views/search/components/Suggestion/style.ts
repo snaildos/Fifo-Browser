@@ -5,7 +5,11 @@ import { transparency, BLUE_300, BLUE_500 } from '~/renderer/constants';
 import { ITheme } from '~/interfaces';
 import { body2, centerIcon } from '~/renderer/mixins';
 
-export const StyledSuggestion = styled.div`
+export const StyledSuggestion = styled.div<{
+  selected: boolean;
+  hovered: boolean;
+  theme?: ITheme;
+}>`
   width: 100%;
   height: 38px;
   min-height: 38px;
@@ -54,7 +58,7 @@ export const RightText = styled(SuggestionText)`
   flex: 1;
 `;
 
-export const Url = styled(RightText)`
+export const Url = styled(RightText)<{ theme?: ITheme }>`
   ${({ theme }: { theme?: ITheme }) => css`
     color: ${theme['searchBox.lightForeground'] ? BLUE_300 : '#3297FD'};
   `}

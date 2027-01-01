@@ -14,7 +14,7 @@ import {
   SecondaryText,
 } from './style';
 import { IDownloadItem } from '~/interfaces';
-import prettyBytes = require('pretty-bytes');
+import prettyBytes from 'pretty-bytes';
 import { shell, remote } from 'electron';
 
 const onClick = (item: IDownloadItem) => () => {

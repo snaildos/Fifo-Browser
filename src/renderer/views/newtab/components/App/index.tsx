@@ -26,8 +26,11 @@ import {
   ICON_EXTENSIONS,
 } from '~/renderer/constants/icons';
 import { WebUIStyle } from '~/renderer/mixins/default-styles';
-import { useQuery } from 'react-query';
-import { QueryClientProvider, QueryClient } from 'react-query';
+import {
+  useQuery,
+  QueryClientProvider,
+  QueryClient,
+} from '@tanstack/react-query';
 import { getWebUIURL } from '~/common/webui';
 
 const queryClient = new QueryClient();
@@ -67,19 +70,22 @@ const Time = () => {
 };
 
 const Forecast = () => {
-  const { data: forecast } = useQuery(['weather'], async () => {
-    if (store.isweather == false) {
-      try {
-        const res = await (
-          await fetch(`https://wttr.in/?format=%c%20%C`)
-        ).text();
-        return res;
-      } catch {
-        return 'Failed to load weather :(';
+  const { data: forecast } = useQuery({
+    queryKey: ['weather'],
+    queryFn: async () => {
+      if (store.isweather == false) {
+        try {
+          const res = await (
+            await fetch(`https://wttr.in/?format=%c%20%C`)
+          ).text();
+          return res;
+        } catch {
+          return 'Failed to load weather :(';
+        }
+      } else {
+        return 'Weather disabled';
       }
-    } else {
-      return 'Weather disabled';
-    }
+    },
   });
 
   return (

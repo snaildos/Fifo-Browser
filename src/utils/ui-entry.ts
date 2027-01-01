@@ -1,6 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import * as ReactDOM from 'react-dom';
+import { createRoot } from 'react-dom/client';
 import * as React from 'react';
 
 import { configureUI } from '~/common/renderer-config';
@@ -10,8 +10,7 @@ export const renderUI = (Component: any) => {
   ipcRenderer.setMaxListeners(0);
   configureUI();
 
-  ReactDOM.render(
+  createRoot(document.getElementById('app')).render(
     React.createElement(Component),
-    document.getElementById('app'),
   );
 };

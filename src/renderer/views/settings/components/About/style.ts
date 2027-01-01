@@ -10,7 +10,7 @@ export const EnginesTable = styled.div`
   flex-flow: column;
 `;
 
-export const TableRow = styled.div`
+export const TableRow = styled.div<{ bold?: boolean }>`
   margin-right: 0;
   margin-top: 5px;
   display: grid;

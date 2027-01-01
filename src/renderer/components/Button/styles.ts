@@ -8,7 +8,7 @@ interface StyledButtonProps {
   type?: 'contained' | 'outlined';
 }
 
-export const StyledButton = styled.div`
+export const StyledButton = styled.div<StyledButtonProps>`
   min-width: 80px;
   width: fit-content;
   height: 32px;
@@ -39,12 +39,12 @@ export const StyledButton = styled.div`
 
   ${({ background, foreground, type }: StyledButtonProps) => css`
     color: ${foreground || '#fff'};
-    border: ${type === 'outlined'
-      ? `1px solid ${background || '#2196F3'}`
-      : 'unset'};
-    background-color: ${type === 'outlined'
-      ? 'transparent'
-      : background || '#2196F3'};
+    border: ${
+      type === 'outlined' ? `1px solid ${background || '#2196F3'}` : 'unset'
+    };
+    background-color: ${
+      type === 'outlined' ? 'transparent' : background || '#2196F3'
+    };
 
     &::before {
       background-color: ${foreground || '#fff'};

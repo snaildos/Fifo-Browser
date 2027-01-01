@@ -11,31 +11,24 @@ type NewsBehavior = 'on-scroll' | 'always-visible' | 'hidden';
 export type Preset = 'focused' | 'inspirational' | 'informational' | 'custom';
 
 export class Store {
-  @observable
   public settings: ISettings = { ...(window as any).settings };
 
-  @computed
   public get theme(): ITheme {
     return getTheme(this.settings.theme);
   }
 
-  @computed
   public get isnews() {
     return this.settings.newtab.news;
   }
 
-  @computed
   public get isweather() {
     return this.settings.newtab.weather;
   }
 
-  @observable
   public news: INewsItem[] = [];
 
-  @observable
   private _newsBehavior: NewsBehavior = 'on-scroll';
 
-  @computed
   public get newsBehavior() {
     return this._newsBehavior;
   }
@@ -48,15 +41,12 @@ export class Store {
     }
   }
 
-  @computed
   public get fullSizeImage() {
     return this.newsBehavior === 'on-scroll' || this.newsBehavior === 'hidden';
   }
 
-  @observable
   public image = '';
 
-  @observable
   private _imageVisible = true;
 
   public set imageVisible(value: boolean) {
@@ -64,24 +54,18 @@ export class Store {
     if (value && this.image == '') this.loadImage();
   }
 
-  @computed
   public get imageVisible() {
     return this._imageVisible;
   }
 
-  @observable
   public changeImageDaily = true;
 
-  @observable
   public topSitesVisible = true;
 
-  @observable
   public quickMenuVisible = true;
 
-  @observable
   public overflowVisible = false;
 
-  @observable
   private _preferencesContent: 'main' | 'custom' = 'main';
 
   public set preferencesContent(value: 'main' | 'custom') {
@@ -89,12 +73,10 @@ export class Store {
     this.overflowVisible = false;
   }
 
-  @computed
   public get preferencesContent() {
     return this._preferencesContent;
   }
 
-  @observable
   private _dashboardSettingsVisible = false;
 
   public set dashboardSettingsVisible(value: boolean) {
@@ -105,23 +87,18 @@ export class Store {
     }
   }
 
-  @computed
   public get dashboardSettingsVisible() {
     return this._dashboardSettingsVisible;
   }
 
-  @observable
   private _preset: Preset = 'inspirational';
 
-  @computed
   public get preset() {
     return this._preset;
   }
 
-  @observable
   public winId = ipcRenderer.sendSync('get-window-id');
 
-  @observable
   public isIncognito = ipcRenderer.sendSync(`is-incognito-${this.winId}`);
 
   // eslint-disable-next-line @typescript-eslint/adjacent-overload-signatures
@@ -154,11 +131,42 @@ export class Store {
   private page = 1;
   private loaded = true;
 
-  @observable
   public topSites: IVisitedItem[] = [];
 
   public constructor() {
-    makeObservable(this);
+    makeObservable<
+      Store,
+      | '_newsBehavior'
+      | '_imageVisible'
+      | '_preferencesContent'
+      | '_dashboardSettingsVisible'
+      | '_preset'
+    >(this, {
+      settings: observable,
+      theme: computed,
+      isnews: computed,
+      isweather: computed,
+      news: observable,
+      _newsBehavior: observable,
+      newsBehavior: computed,
+      fullSizeImage: computed,
+      image: observable,
+      _imageVisible: observable,
+      imageVisible: computed,
+      changeImageDaily: observable,
+      topSitesVisible: observable,
+      quickMenuVisible: observable,
+      overflowVisible: observable,
+      _preferencesContent: observable,
+      preferencesContent: computed,
+      _dashboardSettingsVisible: observable,
+      dashboardSettingsVisible: computed,
+      _preset: observable,
+      preset: computed,
+      winId: observable,
+      isIncognito: observable,
+      topSites: observable,
+    });
 
     (window as any).updateSettings = (settings: ISettings) => {
       this.settings = { ...this.settings, ...settings };

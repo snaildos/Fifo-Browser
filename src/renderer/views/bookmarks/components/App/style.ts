@@ -33,7 +33,7 @@ export const PathItem = styled.div`
   }
 `;
 
-export const Dialog = styled.div`
+export const Dialog = styled.div<{ visible: boolean; theme?: ITheme }>`
   position: fixed;
   width: 512px;
   padding: 16px;

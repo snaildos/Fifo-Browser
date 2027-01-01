@@ -196,31 +196,23 @@ export class View {
       },
     );
 
-    this.webContents.setWindowOpenHandler(
-      async (url, frameName, disposition) => {
-        if (disposition === 'new-window') {
-          if (frameName === '_self') {
-            await this.window.viewManager.selected.webContents.loadURL(url);
-            return { action: "deny" };
-          } else if (frameName === '_blank') {
-            this.window.viewManager.create(
-              {
-                url,
-                active: true,
-              },
-              true,
-            );
-            return { action: "deny" };
-          }
-        } else if (disposition === 'foreground-tab') {
-          this.window.viewManager.create({ url, active: true }, true);
-          return { action: "deny" };
-        } else if (disposition === 'background-tab') {
-          this.window.viewManager.create({ url, active: true }, true);
-          return { action: "deny" };
-        }
-      },
-    );
+    this.webContents.setWindowOpenHandler(({ url, frameName, disposition }) => {
+      if (disposition === 'new-window' && frameName === '_self') {
+        this.window.viewManager.selected.webContents.loadURL(url);
+        return { action: 'deny' };
+      }
+
+      if (
+        (disposition === 'new-window' && frameName === '_blank') ||
+        disposition === 'foreground-tab' ||
+        disposition === 'background-tab'
+      ) {
+        this.window.viewManager.create({ url, active: true }, true);
+        return { action: 'deny' };
+      }
+
+      return { action: 'allow' };
+    });
 
     this.webContents.addListener(
       'did-fail-load',
@@ -349,8 +341,8 @@ export class View {
 
     if (this.window.viewManager.selectedId === this.id) {
       this.window.send('update-navigation-state', {
-        canGoBack: this.webContents.canGoBack(),
-        canGoForward: this.webContents.canGoForward(),
+        canGoBack: this.webContents.navigationHistory.canGoBack(),
+        canGoForward: this.webContents.navigationHistory.canGoForward(),
       });
       this.window.send('update-navigation-state-ui', {
         url: this.webContents.getURL(),

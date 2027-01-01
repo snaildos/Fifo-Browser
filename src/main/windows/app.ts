@@ -1,5 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+import { pathToFileURL } from 'url';
 import { BrowserWindow, app, dialog } from 'electron';
 import { writeFileSync, promises } from 'fs';
 import { resolve, join } from 'path';
@@ -170,7 +171,7 @@ export class AppWindow {
         await this.win.loadURL('http://localhost:4444/app.html');
       } else {
         await this.win.loadURL(
-          join('file://', app.getAppPath(), 'build/app.html'),
+          pathToFileURL(join(app.getAppPath(), 'build/app.html')).href,
         );
       }
     })();
@@ -198,11 +199,11 @@ export class AppWindow {
     this.win.webContents.on('input-event', (_, event) => {
       if (event.type === 'gestureScrollBegin') {
         this.send('scroll-touch-begin');
-       } else if (event.type === 'gestureScrollEnd') {
+      } else if (event.type === 'gestureScrollEnd') {
         this.viewManager.selected.send('scroll-touch-end');
         this.send('scroll-touch-end');
       }
-    })
+    });
 
     this.win.on('focus', () => {
       Application.instance.windows.current = this;

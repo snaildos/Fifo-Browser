@@ -15,7 +15,6 @@ export class WindowsService {
   constructor(sessions: SessionsService) {
     if (process.env.ENABLE_EXTENSIONS) {
       sessions.chromeExtensions = new ElectronChromeExtensions({
-        modulePath: `${app.getAppPath()}/node_modules/electron-chrome-extensions`,
         session: sessions.view,
         createTab: async (details) => {
           const win =

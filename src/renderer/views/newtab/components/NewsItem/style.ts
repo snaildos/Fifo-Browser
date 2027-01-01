@@ -3,14 +3,16 @@
 import styled, { css } from 'styled-components';
 import { centerIcon, overline, maxLines, shadows } from '~/renderer/mixins';
 
-export const Img = styled.div`
+export const Img = styled.div<{ src: string }>`
   transition: 0.5s opacity;
   position: relative;
   overflow: hidden;
   background-size: cover;
   background-position: center;
   height: 100%;
-  transition: 0.5s opacity, 0.2s transform;
+  transition:
+    0.5s opacity,
+    0.2s transform;
   will-change: opacity;
 
   ${({ src }: { src: string }) => css`
@@ -124,7 +126,7 @@ export const Source = styled.div`
   font-size: 12px;
 `;
 
-export const SourceIcon = styled.div`
+export const SourceIcon = styled.div<{ src: string }>`
   width: 16px;
   height: 16px;
   ${centerIcon()};
@@ -133,7 +135,7 @@ export const SourceIcon = styled.div`
   `};
 `;
 
-export const Info = styled.div`
+export const Info = styled.div<{ fullSize?: boolean }>`
   padding: 24px;
   z-index: 2;
   display: flex;

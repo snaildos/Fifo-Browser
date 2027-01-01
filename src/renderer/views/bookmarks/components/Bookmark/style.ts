@@ -6,7 +6,7 @@ import { centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 import { ICON_MORE } from '~/renderer/constants/icons';
 
-export const More = styled.div`
+export const More = styled.div<{ theme: ITheme }>`
   ${centerIcon(20)};
   height: 24px;
   width: 24px;
@@ -28,7 +28,7 @@ export const Favicon = styled.div`
   margin-right: 24px;
 `;
 
-export const Title = styled.div`
+export const Title = styled.div<{ theme: ITheme }>`
   flex: 1;
   white-space: nowrap;
   overflow: hidden;

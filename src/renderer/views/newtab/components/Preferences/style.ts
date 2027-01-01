@@ -18,7 +18,7 @@ export const Title = styled.div`
   align-items: center;
 `;
 
-export const Back = styled(IconItem)`
+export const Back = styled(IconItem)<{ theme?: ITheme }>`
   margin: 0 8px 0 12px;
   width: 24px;
   height: 24px;
@@ -30,9 +30,11 @@ export const Back = styled(IconItem)`
     }
 
     &:hover {
-      background-color: ${theme['pages.lightForeground']
-        ? 'rgba(255, 255, 255, 0.2)'
-        : 'rgba(0, 0, 0, 0.1)'};
+      background-color: ${
+        theme['pages.lightForeground']
+          ? 'rgba(255, 255, 255, 0.2)'
+          : 'rgba(0, 0, 0, 0.1)'
+      };
       backdrop-filter: none;
     }
   `}

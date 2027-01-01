@@ -1,9 +1,9 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { ipcMain, dialog, app } from 'electron';
-import * as Datastore from '@seald-io/nedb';
+import Datastore from '@seald-io/nedb';
 import { fileTypeFromBuffer } from 'file-type';
-import * as icojs from 'icojs';
+import { decodeIco } from 'icojs';
 const fs = require('fs');
 import { getPath } from '~/utils';
 import {
@@ -20,7 +20,7 @@ import { countVisitedTimes } from '~/utils/history';
 import { promises } from 'fs';
 import { Application } from '../application';
 import { requestURL } from '../network/request';
-import * as parse from 'node-bookmarks-parser';
+import parse from 'node-bookmarks-parser';
 import { Settings } from '../models/settings';
 
 interface Databases {
@@ -29,7 +29,7 @@ interface Databases {
 }
 
 const convertIcoToPng = async (icoData: Buffer): Promise<ArrayBuffer> => {
-  return (await icojs.parse(icoData, 'image/png'))[0].buffer;
+  return (await decodeIco(icoData, 'image/png'))[0].buffer;
 };
 
 const encodeHref = (str: string) => {

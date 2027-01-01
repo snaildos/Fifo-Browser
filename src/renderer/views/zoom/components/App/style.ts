@@ -5,7 +5,10 @@ import styled, { css } from 'styled-components';
 import { ITheme } from '~/interfaces';
 import { DialogStyle } from '~/renderer/mixins/dialogs';
 
-export const StyledApp = styled(DialogStyle)`
+export const StyledApp = styled(DialogStyle)<{
+  theme?: ITheme;
+  visible: boolean;
+}>`
   padding: 16px;
 
   ${({ theme }: { theme?: ITheme; visible: boolean }) => css`

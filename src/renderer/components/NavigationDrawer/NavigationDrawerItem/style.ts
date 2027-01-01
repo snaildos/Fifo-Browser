@@ -6,7 +6,10 @@ import { centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 import { transparency } from '~/renderer/constants';
 
-export const StyledNavigationDrawerItem = styled.div`
+export const StyledNavigationDrawerItem = styled.div<{
+  theme?: ITheme;
+  selected?: boolean;
+}>`
   padding: 4px 16px;
   display: flex;
   height: 40px;
@@ -20,11 +23,13 @@ export const StyledNavigationDrawerItem = styled.div`
     background-color: ${selected ? 'rgba(0, 0, 0, 0.084)' : 'auto'};
 
     &:hover {
-      background-color: ${!selected
-        ? theme['pages.lightForeground']
-          ? 'rgba(255, 255, 255, 0.06)'
-          : 'rgba(0, 0, 0, 0.04)'
-        : 'auto'};
+      background-color: ${
+        !selected
+          ? theme['pages.lightForeground']
+            ? 'rgba(255, 255, 255, 0.06)'
+            : 'rgba(0, 0, 0, 0.04)'
+          : 'auto'
+      };
     }
 
     &:before {
@@ -43,7 +48,7 @@ export const StyledNavigationDrawerItem = styled.div`
   }
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ theme?: ITheme }>`
   height: 24px;
   width: 24px;
   min-width: 24px;

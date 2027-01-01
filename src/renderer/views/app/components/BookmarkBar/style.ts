@@ -4,7 +4,7 @@ import styled, { css } from 'styled-components';
 import { Button } from '../ToolbarButton/style';
 import { ITheme } from '~/interfaces';
 
-export const BookmarkBar = styled.div`
+export const BookmarkBar = styled.div<{ theme: ITheme }>`
   position: relative;
   z-index: 100;
   display: flex;
@@ -20,13 +20,17 @@ export const BookmarkBar = styled.div`
   padding-right: 4px;
   ${({ theme }: { theme: ITheme }) => css`
     margin-top: ${theme.isCompact ? 0 : -1}px;
-    background-color: ${theme.isCompact
-      ? theme['titlebar.backgroundColor']
-      : theme['toolbar.backgroundColor']};
+    background-color: ${
+      theme.isCompact
+        ? theme['titlebar.backgroundColor']
+        : theme['toolbar.backgroundColor']
+    };
     border-bottom: 1px solid
-      ${theme.isCompact
-        ? 'transparent'
-        : theme['toolbar.bottomLine.backgroundColor']};
+      ${
+        theme.isCompact
+          ? 'transparent'
+          : theme['toolbar.bottomLine.backgroundColor']
+      };
     color: ${theme['addressbar.textColor']};
   `};
 `;
@@ -40,7 +44,7 @@ export const BookmarkSection = styled.div`
   overflow: hidden;
 `;
 
-export const BookmarkButton = styled(Button)`
+export const BookmarkButton = styled(Button)<{ width: number }>`
   max-width: ${({ width }: { width: number }) => width}px;
   width: auto;
   padding: 4px;

@@ -13,7 +13,7 @@ interface Props {
   dense: boolean;
 }
 
-export const StyledSwitch = styled.div`
+export const StyledSwitch = styled.div<Props>`
   border-radius: 32px;
   position: relative;
   overflow: hidden;
@@ -37,15 +37,17 @@ export const StyledSwitch = styled.div`
 
     &:hover {
       &:after {
-        background-color: ${!activated && theme.dark
-          ? 'rgba(0, 0, 0, 0.06)'
-          : 'rgba(255, 255, 255, 0.12)'};
+        background-color: ${
+          !activated && theme.dark
+            ? 'rgba(0, 0, 0, 0.06)'
+            : 'rgba(255, 255, 255, 0.12)'
+        };
       }
     }
   `}
 `;
 
-export const Thumb = styled.div`
+export const Thumb = styled.div<{ activated: boolean; dense: boolean }>`
   border-radius: 100%;
   position: absolute;
   z-index: 3;

@@ -6,7 +6,10 @@ import { transparency, ICON_SEARCH } from '~/renderer/constants';
 import { ITheme } from '~/interfaces';
 import { centerIcon, noButtons } from '~/renderer/mixins';
 
-export const StyledNavigationDrawer = styled.div`
+export const StyledNavigationDrawer = styled.div<{
+  theme?: ITheme;
+  dense?: boolean;
+}>`
   height: 100%;
   left: 0;
   display: flex;
@@ -18,9 +21,11 @@ export const StyledNavigationDrawer = styled.div`
 
     width: ${dense ? 56 : 320}px;
 
-    background-color: ${dense
-      ? theme['pages.navigationDrawer1.backgroundColor']
-      : theme['pages.navigationDrawer2.backgroundColor']};
+    background-color: ${
+      dense
+        ? theme['pages.navigationDrawer1.backgroundColor']
+        : theme['pages.navigationDrawer2.backgroundColor']
+    };
   `}
 `;
 
@@ -45,7 +50,7 @@ export const Title = styled.div`
   font-weight: 300;
 `;
 
-export const Input = styled.input`
+export const Input = styled.input<{ theme?: ITheme }>`
   border: none;
   outline: none;
 
@@ -56,19 +61,23 @@ export const Input = styled.input`
   font-size: 14px;
 
   ${({ theme }: { theme?: ITheme }) => css`
-    color: ${theme['pages.lightForeground']
-      ? 'white'
-      : `rgba(0, 0, 0, ${transparency.text.high})`};
+    color: ${
+      theme['pages.lightForeground']
+        ? 'white'
+        : `rgba(0, 0, 0, ${transparency.text.high})`
+    };
 
     &::placeholder {
-      color: ${theme['pages.lightForeground']
-        ? 'rgba(255, 255, 255, 0.54)'
-        : `rgba(0, 0, 0, ${transparency.text.medium})`};
+      color: ${
+        theme['pages.lightForeground']
+          ? 'rgba(255, 255, 255, 0.54)'
+          : `rgba(0, 0, 0, ${transparency.text.medium})`
+      };
     }
   `}
 `;
 
-export const Search = styled.div`
+export const Search = styled.div<{ theme?: ITheme }>`
   margin-top: 24px;
   height: 42px;
   border-radius: 30px;
@@ -76,9 +85,11 @@ export const Search = styled.div`
   position: relative;
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background-color: ${theme['pages.lightForeground']
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(0, 0, 0, 0.04)'};
+    background-color: ${
+      theme['pages.lightForeground']
+        ? 'rgba(255, 255, 255, 0.12)'
+        : 'rgba(0, 0, 0, 0.04)'
+    };
   `}
 
   &:after {

@@ -8,7 +8,11 @@ import { centerIcon } from '~/renderer/mixins';
 
 // margin-top: ${isHTMLFullscreen ? -TOOLBAR_HEIGHT : 0}px;
 
-export const StyledTitlebar = styled.div`
+export const StyledTitlebar = styled.div<{
+  isHTMLFullscreen: boolean;
+  isFullscreen: boolean;
+  theme: ITheme;
+}>`
   position: relative;
   z-index: 100;
   display: flex;
@@ -46,7 +50,7 @@ export const StyledTitlebar = styled.div`
   `};
 `;
 
-export const FullscreenExitButton = styled.div`
+export const FullscreenExitButton = styled.div<{ theme?: ITheme }>`
   top: 0;
   right: 0;
   height: 32px;

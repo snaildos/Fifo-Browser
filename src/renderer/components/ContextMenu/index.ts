@@ -6,7 +6,12 @@ import { shadows, centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 import { DIALOG_EASING } from '~/renderer/constants';
 
-export const ContextMenu = styled.div`
+export const ContextMenu = styled.div<{
+  visible: boolean;
+  theme?: ITheme;
+  bigger?: boolean;
+  translucent?: boolean;
+}>`
   outline: none;
   position: absolute;
   backface-visibility: hidden;
@@ -30,19 +35,26 @@ export const ContextMenu = styled.div`
     translucent?: boolean;
   }) => css`
     padding: ${bigger ? 8 : 4}px 0;
-    transition: ${visible
-      ? `0.35s opacity ${DIALOG_EASING}, 0.35s transform ${DIALOG_EASING}`
-      : 'none'};
+    transition: ${
+      visible
+        ? `0.35s opacity ${DIALOG_EASING}, 0.35s transform ${DIALOG_EASING}`
+        : 'none'
+    };
     opacity: ${visible ? 1 : 0};
     transform: translate3d(0px, ${visible ? 0 : -10}px, 0px);
     pointer-events: ${visible ? 'inherit' : 'none'};
-    background-color: ${translucent
-      ? theme['dropdown.backgroundColor.translucent']
-      : theme['dropdown.backgroundColor']};
+    background-color: ${
+      translucent
+        ? theme['dropdown.backgroundColor.translucent']
+        : theme['dropdown.backgroundColor']
+    };
   `}
 `;
 
-export const ContextMenuSeparator = styled.div`
+export const ContextMenuSeparator = styled.div<{
+  theme?: ITheme;
+  bigger?: boolean;
+}>`
   height: 1.5px;
   width: 100%;
 
@@ -68,7 +80,7 @@ export interface ContextMenuItemProps {
   disabled?: boolean;
 }
 
-export const ContextMenuItem = styled.div`
+export const ContextMenuItem = styled.div<ContextMenuItemProps>`
   padding: 12px 24px;
   font-weight: 400;
   position: relative;
@@ -79,7 +91,7 @@ export const ContextMenuItem = styled.div`
     theme,
     bigger,
     visible,
-    iconSize,
+    iconSize = 23,
     disabled,
   }: ContextMenuItemProps) => css`
     pointer-events: ${disabled ? 'none' : 'inherit'};
@@ -88,20 +100,25 @@ export const ContextMenuItem = styled.div`
     padding: ${bigger ? 12 : 10}px ${bigger ? 20 : 12}px;
     align-items: center;
     display: ${visible === undefined || visible ? 'flex' : 'none'};
-    background-color: ${selected
-      ? theme['control.lightIcon']
-        ? 'rgba(255, 255, 255, 0.15)'
-        : 'rgba(0, 0, 0, 0.1)'
-      : 'none'};
+    background-color: ${
+      selected
+        ? theme['control.lightIcon']
+          ? 'rgba(255, 255, 255, 0.15)'
+          : 'rgba(0, 0, 0, 0.1)'
+        : 'none'
+    };
 
     &:hover {
-      background-color: ${theme['control.lightIcon']
-        ? `rgba(255, 255, 255, ${selected ? 0.15 : 0.08})`
-        : `rgba(0, 0, 0, ${selected ? 0.1 : 0.06})`};
+      background-color: ${
+        theme['control.lightIcon']
+          ? `rgba(255, 255, 255, ${selected ? 0.15 : 0.08})`
+          : `rgba(0, 0, 0, ${selected ? 0.1 : 0.06})`
+      };
     }
 
-    ${icon &&
-    `
+    ${
+      icon &&
+      `
       padding-left: ${16 + iconSize + 12}px;
       &:before {
         content: '';
@@ -116,10 +133,7 @@ export const ContextMenuItem = styled.div`
         -webkit-transform: translateZ(0) scale(1.0, 1.0);
         background-image: url(${icon});
       }
-    `}
+    `
+    }
   `}
 `;
-
-ContextMenuItem.defaultProps = {
-  iconSize: 23,
-};

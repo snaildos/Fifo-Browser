@@ -103,7 +103,7 @@ By opening a pull request, you agree to the conditions of the [Contributor Licen
 ## Running (Development)
 
 Before running Fifo, please ensure you have **latest** [`Node.js`](https://nodejs.org/en/) and [`YARN`] installed on your machine. 
-NPM is not **not** supported with the Fifo Project. You **need** to use the latest v2/v3 release of Yarn.
+NPM is not **not** supported with the Fifo Project. You need Node.js 22.18 or newer. The Yarn 4 release the project uses is included in the repository.
 
 ### Windows
 

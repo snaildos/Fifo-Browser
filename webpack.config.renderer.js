@@ -8,7 +8,6 @@ const {
 const { join } = require('path');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const ReactRefreshWebpackPlugin = require('@pmmmwh/react-refresh-webpack-plugin');
-const webpack = require('webpack');
 const NodePolyfillPlugin = require("node-polyfill-webpack-plugin");
 /* eslint-enable */
 
@@ -28,17 +27,9 @@ const appConfig = getConfig(getBaseConfig('app'), {
   plugins: dev
   ? [
       new NodePolyfillPlugin({excludeAliases: ['process']}),
-      new webpack.HotModuleReplacementPlugin(),
       new ReactRefreshWebpackPlugin(),
     ]
   : [],
-});
-
-const extPopupConfig = getConfig({
-  target: 'web',
-
-  entry: {},
-  output: {},
 });
 
 applyEntries(appConfig, [
@@ -64,20 +55,20 @@ applyEntries(appConfig, [
   'bookmarks',
 ]);
 
+// Part of the same compiler as the other pages: with more than one, the dev
+// server's combined hash makes every page reload endlessly.
 if (process.env.ENABLE_EXTENSIONS) {
-  extPopupConfig.entry['extension-popup'] = [
+  appConfig.entry['extension-popup'] = [
     `./src/renderer/views/extension-popup`,
   ];
-  extPopupConfig.plugins.push(
+  appConfig.plugins.push(
     new HtmlWebpackPlugin({
       title: 'Fifo',
       template: 'static/pages/extension-popup.html',
       filename: `extension-popup.html`,
-      chunks: [`vendor.app`, 'extension-popup'],
+      chunks: ['extension-popup'],
     }),
   );
-
-  module.exports = [appConfig, extPopupConfig];
-} else {
-  module.exports = appConfig;
 }
+
+module.exports = appConfig;

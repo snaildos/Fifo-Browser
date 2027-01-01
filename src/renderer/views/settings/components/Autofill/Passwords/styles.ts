@@ -33,7 +33,7 @@ export const Wrapper = styled.div`
   align-items: center;
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ icon: string }>`
   width: 16px;
   height: 16px;
   ${centerIcon('contain')};
@@ -43,7 +43,7 @@ export const Icon = styled.div`
   `};
 `;
 
-export const PasswordIcon = styled.div`
+export const PasswordIcon = styled.div<{ toggled: boolean; theme: ITheme }>`
   width: 20px;
   height: 20px;
   margin-left: auto;
@@ -59,7 +59,7 @@ export const PasswordIcon = styled.div`
   `};
 `;
 
-export const More = styled.div`
+export const More = styled.div<{ theme: ITheme }>`
   width: 24px;
   height: 24px;
   opacity: ${transparency.icons.inactive};

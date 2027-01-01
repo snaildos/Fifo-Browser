@@ -1,6 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { observable, computed } from 'mobx';
+import { observable, computed, makeObservable } from 'mobx';
 import { ISettings, IFavicon, ITheme, IBookmark } from '~/interfaces';
 import { getTheme } from '~/utils/themes';
 import { PreloadDatabase } from '~/preloads/models/database';
@@ -9,43 +9,48 @@ import * as React from 'react';
 import { Textfield } from '~/renderer/components/Textfield';
 
 export class Store {
+  public constructor() {
+    makeObservable(this, {
+      settings: observable,
+      list: observable,
+      menuLeft: observable,
+      menuTop: observable,
+      menuVisible: observable,
+      changelog: observable,
+      searched: observable,
+      selectedItems: observable,
+      favicons: observable,
+      currentFolder: observable,
+      theme: computed,
+    });
+  }
+
   public faviconsDb = new PreloadDatabase<IFavicon>('favicons');
 
   public nameInputRef = React.createRef<Textfield>();
 
   public urlInputRef = React.createRef<Textfield>();
 
-  @observable
   public settings: ISettings = { ...(window as any).settings };
 
-  @observable
   public list: IBookmark[] = [];
 
-  @observable
   public menuLeft = 0;
 
-  @observable
   public menuTop = 0;
 
-  @observable
   public menuVisible = false;
 
-  @observable
   public changelog = '';
 
-  @observable
   public searched = '';
 
-  @observable
   public selectedItems: string[] = [];
 
-  @observable
   public favicons: Map<string, string> = new Map();
 
-  @observable
   public currentFolder: string = null;
 
-  @computed
   public get theme(): ITheme {
     return getTheme(this.settings.theme);
   }

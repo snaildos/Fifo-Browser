@@ -10,7 +10,7 @@ export const DIALOG_BOX_SHADOW =
 
 export const DIALOG_BORDER_RADIUS = '8';
 
-export const DialogBaseStyle = styled.div`
+export const DialogBaseStyle = styled.div<{ theme?: ITheme }>`
   margin: 16px;
   margin-top: 10px;
   box-shadow: ${DIALOG_BOX_SHADOW};
@@ -35,7 +35,10 @@ export const DialogStyle = styled(DialogBaseStyle)`
   animation: 0.15s ease-out 0s 1 fadeIn;
 `;
 
-export const PersistentDialogStyle = styled(DialogBaseStyle)`
+export const PersistentDialogStyle = styled(DialogBaseStyle)<{
+  visible: boolean;
+  hideTransition?: boolean;
+}>`
   ${({
     visible,
     hideTransition,

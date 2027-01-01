@@ -12,7 +12,7 @@ interface CloseProps {
   theme?: ITheme;
 }
 
-export const StyledClose = styled.div`
+export const StyledClose = styled.div<CloseProps>`
   height: 20px;
   width: 20px;
   margin-left: 2px;
@@ -40,7 +40,7 @@ interface ActionProps {
   theme?: ITheme;
 }
 
-export const StyledAction = styled.div`
+export const StyledAction = styled.div<ActionProps>`
   height: 20px;
   width: 20px;
   margin-left: 2px;
@@ -67,7 +67,7 @@ interface PinActionProps {
   theme?: ITheme;
 }
 
-export const StyledPinAction = styled.div`
+export const StyledPinAction = styled.div<PinActionProps>`
   height: 12px;
   width: 12px;
   border-radius: 100%;
@@ -80,9 +80,9 @@ export const StyledPinAction = styled.div`
 
   ${({ visible, theme, icon }: PinActionProps) => css`
     display: ${visible ? 'block' : 'none'};
-    background-color: ${theme['toolbar.lightForeground']
-      ? 'rgb(255, 255, 255)'
-      : 'rgb(0, 0, 0)'};
+    background-color: ${
+      theme['toolbar.lightForeground'] ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)'
+    };
     background-image: url('${icon}');
   `}
 
@@ -95,7 +95,7 @@ interface TabProps {
   selected: boolean;
 }
 
-export const StyledTab = styled.div`
+export const StyledTab = styled.div<TabProps>`
   position: absolute;
   height: 100%;
   width: 0;
@@ -116,7 +116,7 @@ interface TitleProps {
   theme?: ITheme;
 }
 
-export const StyledTitle = styled.div`
+export const StyledTitle = styled.div<TitleProps>`
   font-size: 12px;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -127,16 +127,18 @@ export const StyledTitle = styled.div`
 
   ${({ isIcon, selected, theme }: TitleProps) => css`
     margin-left: ${!isIcon ? 0 : 12}px;
-    color: ${selected
-      ? theme['tab.selected.textColor']
-      : theme['tab.textColor']};
+    color: ${
+      selected ? theme['tab.selected.textColor'] : theme['tab.textColor']
+    };
   `};
 `;
 
-export const StyledIcon = styled.div`
+export const StyledIcon = styled.div<{ isIconSet: boolean }>`
   height: 16px;
   min-width: 16px;
-  transition: 0.2s opacity, 0.2s min-width;
+  transition:
+    0.2s opacity,
+    0.2s min-width;
   ${centerIcon()};
   ${({ isIconSet }: { isIconSet: boolean }) => css`
     min-width: ${isIconSet ? 0 : 16},
@@ -160,7 +162,7 @@ interface TabContainerProps {
   selected?: boolean;
 }
 
-export const TabContainer = styled.div`
+export const TabContainer = styled.div<TabContainerProps>`
   position: relative;
 
   width: 100%;
@@ -171,7 +173,9 @@ export const TabContainer = styled.div`
   transition: 0.1s background-color;
   border-bottom: transparent !important;
   border: 2px solid;
-  transition: background-color 1s, color 1s;
+  transition:
+    background-color 1s,
+    color 1s;
   transition-timing-function: ease-out;
 
   ${({ pinned, theme, hasTabGroup, selected }: TabContainerProps) => css`

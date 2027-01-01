@@ -12,11 +12,8 @@ import { parseCrx } from '~/utils/crx';
 import { pathExists } from '~/utils/files';
 import { extractZip } from '~/utils/zip';
 import { requestPermission } from './dialogs/permissions';
-import * as rimraf from 'rimraf';
-import { promisify } from 'util';
+import { rimraf } from 'rimraf';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
-
-const rf = promisify(rimraf);
 
 export class SessionsService {
   public view = session.fromPartition('persist:view');
@@ -71,7 +68,11 @@ export class SessionsService {
               query: {
                 url: hostname,
                 permission,
-                mediaTypes: JSON.stringify(details.mediaTypes) || '',
+                mediaTypes:
+                  JSON.stringify(
+                    (details as Electron.MediaAccessPermissionRequest)
+                      .mediaTypes,
+                  ) || '',
               },
             });
 
@@ -92,7 +93,11 @@ export class SessionsService {
                   url: hostname,
                   permission,
                   type: response ? 1 : 2,
-                  mediaTypes: JSON.stringify(details.mediaTypes) || '',
+                  mediaTypes:
+                    JSON.stringify(
+                      (details as Electron.MediaAccessPermissionRequest)
+                        .mediaTypes,
+                    ) || '',
                 },
               });
             } else {
@@ -198,7 +203,7 @@ export class SessionsService {
 
             await extractZip(crxInfo.zip, path);
 
-            const extension = await this.view.loadExtension(path);
+            const extension = await this.view.extensions.loadExtension(path);
 
             if (crxInfo.publicKey) {
               const manifest = JSON.parse(
@@ -277,13 +282,11 @@ export class SessionsService {
 
     ses.clearStorageData({
       storages: [
-        'appcache',
         'cookies',
         'filesystem',
         'indexdb',
         'localstorage',
         'shadercache',
-        'websql',
         'serviceworkers',
         'cachestorage',
       ],
@@ -311,7 +314,7 @@ export class SessionsService {
     for (const dir of dirs) {
       try {
         const path = resolve(extensionsPath, dir);
-        const extension = await context.loadExtension(path);
+        const extension = await context.extensions.loadExtension(path);
 
         this.extensions.push(extension);
 
@@ -333,12 +336,12 @@ export class SessionsService {
   async uninstallExtension(id: string) {
     if (!process.env.ENABLE_EXTENSIONS) return;
 
-    const extension = this.view.getExtension(id);
+    const extension = this.view.extensions.getExtension(id);
     if (!extension) return;
 
-    await this.view.removeExtension(id);
+    this.view.extensions.removeExtension(id);
 
-    await rf(extension.path);
+    await rimraf(extension.path);
   }
 
   public onCreateTab = async (details: chrome.tabs.CreateProperties) => {

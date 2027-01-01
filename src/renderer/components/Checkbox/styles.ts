@@ -20,7 +20,7 @@ export const Container = styled.div`
   }
 `;
 
-export const StyledCheckbox = styled.div`
+export const StyledCheckbox = styled.div<{ toggled: boolean }>`
   width: 18px;
   height: 18px;
   box-sizing: border-box;
@@ -28,7 +28,9 @@ export const StyledCheckbox = styled.div`
   border-radius: 3px;
   border-width: 2px;
   border-style: solid;
-  transition: 0.15s background-color, 0.15s border-color;
+  transition:
+    0.15s background-color,
+    0.15s border-color;
 
   ${({ toggled }: { toggled: boolean }) => css`
     background-color: ${toggled ? BLUE_500 : 'transparent'};
@@ -48,13 +50,16 @@ export const StyledCheckbox = styled.div`
     position: absolute;
     pointer-events: none;
     opacity: 0;
-    transition: 0.1s width ${EASING_FUNCTION}, 0.1s height ${EASING_FUNCTION},
-      0.15s opacity, 0.15s background-color;
+    transition:
+      0.1s width ${EASING_FUNCTION},
+      0.1s height ${EASING_FUNCTION},
+      0.15s opacity,
+      0.15s background-color;
     ${centerBoth()};
   }
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ toggled: boolean }>`
   width: 100%;
   height: 100%;
   position: absolute;

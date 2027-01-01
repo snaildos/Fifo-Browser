@@ -1,5 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+import { pathToFileURL } from 'url';
 import { BrowserView, app, ipcMain } from 'electron';
 import { join } from 'path';
 import { SearchDialog } from '../dialogs/search';
@@ -271,7 +272,7 @@ export class DialogsService {
       browserView.webContents.loadURL(`http://localhost:4444/${name}.html`);
     } else {
       browserView.webContents.loadURL(
-        join('file:///', app.getAppPath(), `build/${name}.html`),
+        pathToFileURL(join(app.getAppPath(), `build/${name}.html`)).href,
       );
     }
 

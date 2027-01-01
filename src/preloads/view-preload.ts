@@ -1,6 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { app, ipcRenderer, webFrame } from 'electron';
+import { ipcRenderer, webFrame } from 'electron';
 
 import AutoComplete from './models/auto-complete';
 import { getTheme } from '~/utils/themes';
@@ -101,6 +101,23 @@ if (process.env.ENABLE_AUTOFILL) {
   window.addEventListener('mousedown', AutoComplete.onWindowMouseDown);
 }
 
+// ipcRenderer itself cannot be passed over the context bridge, so internal
+// pages receive plain functions wrapping the methods they use.
+const ipcBridge = {
+  send: (channel: string, ...args: any[]) => ipcRenderer.send(channel, ...args),
+  sendSync: (channel: string, ...args: any[]) =>
+    ipcRenderer.sendSync(channel, ...args),
+  invoke: (channel: string, ...args: any[]) =>
+    ipcRenderer.invoke(channel, ...args),
+  on: (channel: string, listener: (...args: any[]) => void) => {
+    // The event object is not forwarded, as it exposes ipcRenderer.
+    ipcRenderer.on(channel, (e, ...args) => listener({}, ...args));
+  },
+  setMaxListeners: (count: number) => {
+    ipcRenderer.setMaxListeners(count);
+  },
+};
+
 const postMsg = (data: any, res: any) => {
   window.postMessage(
     {
@@ -131,7 +148,7 @@ if (
     contextBridge.exposeInMainWorld('settings', settings);
     contextBridge.exposeInMainWorld('require', (id: string) => {
       if (id === 'electron') {
-        return { ipcRenderer, app };
+        return { ipcRenderer: ipcBridge };
       }
       return undefined;
     });

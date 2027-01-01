@@ -33,7 +33,7 @@ export const Input = styled.input.attrs(() => ({
   ${Control}
 `;
 
-export const Dropdown = styled.div`
+export const Dropdown = styled.div<{ dark: boolean }>`
   ${Control}
 
   &:after {

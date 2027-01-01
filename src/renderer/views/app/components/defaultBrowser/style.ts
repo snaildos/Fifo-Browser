@@ -17,7 +17,7 @@ import {
   LIGHT_BLUE_500,
 } from '~/renderer/constants';
 
-export const StyledDefaultBrowser = styled.div`
+export const StyledDefaultBrowser = styled.div<{ theme: ITheme }>`
   position: relative;
   /* z-index: 100; */
   display: flex;
@@ -33,18 +33,22 @@ export const StyledDefaultBrowser = styled.div`
 
   ${({ theme }: { theme: ITheme }) => css`
     margin-top: ${theme.isCompact ? 0 : -1}px;
-    background-color: ${theme.isCompact
-      ? theme['titlebar.backgroundColor']
-      : theme['toolbar.backgroundColor']};
+    background-color: ${
+      theme.isCompact
+        ? theme['titlebar.backgroundColor']
+        : theme['toolbar.backgroundColor']
+    };
     border-bottom: 1px solid
-      ${theme.isCompact
-        ? 'transparent'
-        : theme['toolbar.bottomLine.backgroundColor']};
+      ${
+        theme.isCompact
+          ? 'transparent'
+          : theme['toolbar.bottomLine.backgroundColor']
+      };
     color: ${theme['addressbar.textColor']};
   `};
 `;
 
-export const Line = styled.div`
+export const Line = styled.div<{ theme?: ITheme }>`
   height: 1px;
   width: 100%;
 
@@ -72,7 +76,7 @@ export const HiddenDiv = styled.div`
   background: transparent;
 `;
 
-export const ButtonPredeterminado = styled.div`
+export const ButtonPredeterminado = styled.div<{ theme?: ITheme }>`
   display: flex;
   align-items: center;
   justify-content: center;
@@ -88,20 +92,20 @@ export const ButtonPredeterminado = styled.div`
   min-width: 200px;
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background: ${theme['addressbar.textColor'] == '#fff'
-      ? '#8ab4f8'
-      : '#267ae9'};
+    background: ${
+      theme['addressbar.textColor'] == '#fff' ? '#8ab4f8' : '#267ae9'
+    };
     color: ${theme['addressbar.textColor'] == '#fff' ? 'black' : 'white'};
 
     &:hover {
-      background: ${theme['addressbar.textColor'] == '#fff'
-        ? '#8fb7f8'
-        : '#267adf'};
+      background: ${
+        theme['addressbar.textColor'] == '#fff' ? '#8fb7f8' : '#267adf'
+      };
     }
   `};
 `;
 
-export const Close = styled.div`
+export const Close = styled.div<{ icon: string; theme?: ITheme }>`
   width: 18px;
   height: 18px;
   opacity: ${transparency.icons.inactive};

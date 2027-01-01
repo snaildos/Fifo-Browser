@@ -88,7 +88,6 @@ export class Store {
 
   public zoomFactor = 1;
 
-  @observable
   public isDefaultBrowser = !this._isDefaultBrowser;
 
   public dialogsVisibility: { [key: string]: boolean } = {
@@ -191,6 +190,7 @@ export class Store {
 
   public constructor() {
     makeObservable(this, {
+      isDefaultBrowser: observable,
       addressbarTextVisible: observable,
       addressbarFocused: observable,
       addressbarEditing: observable,

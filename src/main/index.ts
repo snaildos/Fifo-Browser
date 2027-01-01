@@ -59,7 +59,11 @@ ipcMain.handle(
   async (e, { webContentsId, method, args = [] }) => {
     try {
       const wc = webContents.fromId(webContentsId);
-      const result = (wc as any)[method](...args);
+      // History navigation lives on webContents.navigationHistory.
+      const target: any = /^(can)?go(Back|Forward)$/i.test(method)
+        ? wc.navigationHistory
+        : wc;
+      const result = target[method](...args);
 
       if (result) {
         if (result instanceof Promise) {

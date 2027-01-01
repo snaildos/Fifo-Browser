@@ -20,7 +20,7 @@ export const Header = styled.div`
   ${robotoLight()};
 `;
 
-export const Row = styled.div`
+export const Row = styled.div<{ theme?: ITheme }>`
   width: 100%;
   display: flex;
   align-items: center;
@@ -33,9 +33,11 @@ export const Row = styled.div`
 
   ${({ theme }: { theme?: ITheme }) => css`
     border-bottom: 1px solid
-      ${theme['pages.lightForeground']
-        ? 'rgba(255, 255, 255, 0.12)'
-        : 'rgba(0, 0, 0, 0.12)'};
+      ${
+        theme['pages.lightForeground']
+          ? 'rgba(255, 255, 255, 0.12)'
+          : 'rgba(0, 0, 0, 0.12)'
+      };
   `}
 `;
 
@@ -50,7 +52,7 @@ export const SecondaryText = styled.div`
   font-size: 12px;
 `;
 
-export const IconButton = styled.div`
+export const IconButton = styled.div<{ theme?: ITheme }>`
   border-radius: 4px;
   cursor: pointer;
   width: 38px;
