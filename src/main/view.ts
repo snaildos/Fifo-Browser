@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { BrowserView, app, ipcMain } from 'electron';
+import { BrowserView, app } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { URL } from 'url';
 import { getViewMenu } from './menus/view';
 import { AppWindow } from './windows';
@@ -90,9 +91,7 @@ export class View {
 
     this.incognito = incognito;
 
-    this.webContents.userAgent = getUserAgentForURL(app.userAgentFallback,
-      '',
-    );
+    this.webContents.userAgent = getUserAgentForURL(app.userAgentFallback, '');
 
     (this.webContents as any).windowId = window.win.id;
 

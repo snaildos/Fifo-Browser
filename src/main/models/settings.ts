@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, nativeTheme, dialog, app } from 'electron';
+import { nativeTheme, dialog, app } from 'electron';
+import { ipcMain, isTrustedSender } from '~/main/ipc';
 
 import { DEFAULT_SETTINGS, DEFAULT_SEARCH_ENGINES } from '~/constants';
 
@@ -31,12 +32,10 @@ export class Settings extends EventEmitter {
     );
 
     ipcMain.handle('set-default-browser', async () => {
-      if (
-        !(
-          app.isDefaultProtocolClient('http') &&
-          app.isDefaultProtocolClient('https')
-        )
-      ) {
+      if (!(
+        app.isDefaultProtocolClient('http') &&
+        app.isDefaultProtocolClient('https')
+      )) {
         app.setAsDefaultProtocolClient('http');
         app.setAsDefaultProtocolClient('https');
       }
@@ -45,7 +44,20 @@ export class Settings extends EventEmitter {
     ipcMain.on('get-settings-sync', async (e) => {
       await this.onLoad();
       this.update();
-      e.returnValue = this.object;
+
+      if (isTrustedSender(e)) {
+        e.returnValue = this.object;
+      } else {
+        // Web pages only get what the preload needs.
+        const { doNotTrack, globalPrivacyControl, theme, themeAuto } =
+          this.object;
+        e.returnValue = {
+          doNotTrack,
+          globalPrivacyControl,
+          theme,
+          themeAuto,
+        };
+      }
     });
 
     ipcMain.on('get-settings', async (e) => {

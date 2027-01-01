@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, dialog, app } from 'electron';
+import { dialog, app } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import Datastore from '@seald-io/nedb';
 import { fileTypeFromBuffer } from 'file-type';
 import { decodeIco } from 'icojs';

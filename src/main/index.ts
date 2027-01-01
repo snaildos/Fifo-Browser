@@ -1,8 +1,9 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, app, webContents } from 'electron';
+import { ipcMain as electronIpcMain, app, webContents } from 'electron';
+import { ipcMain } from './ipc';
 import { setIpcMain } from '@wexond/rpc-electron';
-setIpcMain(ipcMain);
+setIpcMain(electronIpcMain);
 
 require('@electron/remote/main').initialize();
 
@@ -34,7 +35,7 @@ if (process.env.NODE_ENV === 'development') {
   app.commandLine.appendSwitch('remote-debugging-port', '9222');
 }
 
-ipcMain.setMaxListeners(0);
+electronIpcMain.setMaxListeners(0);
 
 const application = Application.instance;
 (async () => {

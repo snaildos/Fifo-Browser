@@ -3,6 +3,7 @@
 import { RpcMainEvent, RpcMainHandler } from '@wexond/rpc-electron';
 import { networkMainChannel, NetworkService } from '~/common/rpc/network';
 import { requestURL } from './request';
+import { assertTrustedSender } from '../ipc';
 
 export class NetworkServiceHandler implements RpcMainHandler<NetworkService> {
   private static instance?: NetworkServiceHandler;
@@ -17,6 +18,8 @@ export class NetworkServiceHandler implements RpcMainHandler<NetworkService> {
   }
 
   request(e: RpcMainEvent, url: string) {
+    assertTrustedSender(e);
+
     try {
       return requestURL(url);
     } catch (err) {

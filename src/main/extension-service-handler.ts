@@ -8,15 +8,16 @@ import {
 } from '~/common/rpc/extensions';
 import { Application } from './application';
 import { URL } from 'url';
+import { assertTrustedSender } from './ipc';
 
-export class ExtensionServiceHandler
-  implements RpcMainHandler<ExtensionMainService>
-{
+export class ExtensionServiceHandler implements RpcMainHandler<ExtensionMainService> {
   constructor() {
     extensionMainChannel.getReceiver().handler = this;
   }
 
   inspectBackgroundPage(e: RpcMainEvent, id: string): void {
+    assertTrustedSender(e);
+
     webContents
       .getAllWebContents()
       .find(
@@ -28,6 +29,8 @@ export class ExtensionServiceHandler
   }
 
   uninstall(e: RpcMainEvent, id: string): void {
+    assertTrustedSender(e);
+
     Application.instance.sessions.uninstallExtension(id);
   }
 }

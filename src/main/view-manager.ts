@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { dialog, ipcMain } from 'electron';
+import { dialog } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { View } from './view';
 import { AppWindow } from './windows';
 import { WEBUI_BASE_URL } from '~/constants/files';

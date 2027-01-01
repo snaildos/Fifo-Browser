@@ -1,7 +1,8 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { pathToFileURL } from 'url';
-import { BrowserView, app, ipcMain } from 'electron';
+import { BrowserView, app } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { join } from 'path';
 import { SearchDialog } from '../dialogs/search';
 import { PreviewDialog } from '../dialogs/preview';

@@ -1,7 +1,8 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { pathToFileURL } from 'url';
-import { BrowserView, app, ipcMain, BrowserWindow } from 'electron';
+import { BrowserView, app, BrowserWindow } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { join } from 'path';
 import { roundifyRectangle } from '../services/dialogs-service';
 

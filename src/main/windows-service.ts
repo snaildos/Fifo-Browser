@@ -1,7 +1,8 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { AppWindow } from './windows/app';
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { SessionsService } from './sessions-service';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
 

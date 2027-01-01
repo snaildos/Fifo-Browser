@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { app, ipcMain, Menu } from 'electron';
+import { app, Menu } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { isAbsolute, extname } from 'path';
 import { existsSync } from 'fs';
 import { SessionsService } from './sessions-service';
