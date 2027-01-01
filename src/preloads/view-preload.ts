@@ -4,7 +4,10 @@ import { ipcRenderer, webFrame } from 'electron';
 
 import AutoComplete from './models/auto-complete';
 import { WEBUI_BASE_URL } from '~/constants/files';
-import { injectChromeWebstoreInstallButton } from './chrome-webstore';
+import {
+  CHROME_WEBSTORE_HOST,
+  injectChromeWebstoreInstallButton,
+} from './chrome-webstore';
 import { contextBridge } from 'electron';
 const tabId = ipcRenderer.sendSync('get-webcontents-id');
 
@@ -132,7 +135,7 @@ const hostname = window.location.href.substr(WEBUI_BASE_URL.length);
 
 if (
   process.env.ENABLE_EXTENSIONS &&
-  window.location.host === 'chrome.google.com'
+  window.location.host === CHROME_WEBSTORE_HOST
 ) {
   injectChromeWebstoreInstallButton();
 }

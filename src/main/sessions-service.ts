@@ -204,8 +204,6 @@ export class SessionsService {
 
             await extractZip(crxInfo.zip, path);
 
-            const extension = await this.view.extensions.loadExtension(path);
-
             if (crxInfo.publicKey) {
               const manifest = JSON.parse(
                 await promises.readFile(manifestPath, 'utf8'),
@@ -218,6 +216,11 @@ export class SessionsService {
                 JSON.stringify(manifest, null, 2),
               );
             }
+
+            // Loaded after the key is written: without it the extension gets a
+            // temporary id, which changes on the next start.
+            const extension = await this.view.extensions.loadExtension(path);
+            this.extensions.push(extension);
 
             window.send('load-browserAction', extension);
           }

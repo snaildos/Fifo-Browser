@@ -259,7 +259,7 @@ export const QuickMenu = observer(() => {
           {/* TODO: <MenuItem onClick={goToWebUIPage('extensions')}> */}
           <MenuItem
             onClick={goToURL(
-              'https://chrome.google.com/webstore/category/extensions',
+              'https://chromewebstore.google.com/category/extensions',
             )}
           >
             <Icon icon={ICON_EXTENSIONS} />

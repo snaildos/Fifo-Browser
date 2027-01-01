@@ -49,7 +49,7 @@ const onTuneClick = () => {
 
 const onExtensionClick = () => {
   window.location.href =
-    'https://chrome.google.com/webstore/category/extensions';
+    'https://chromewebstore.google.com/category/extensions';
 };
 
 const Time = () => {
