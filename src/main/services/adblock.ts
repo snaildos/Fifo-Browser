@@ -3,6 +3,7 @@
 import { promises as fs } from 'fs';
 import { resolve } from 'path';
 import fetch from 'node-fetch';
+import { ipcMain } from 'electron';
 
 import { ElectronBlocker, Request } from '@ghostery/adblocker-electron';
 import { getPath } from '~/utils';
@@ -25,33 +26,30 @@ const emitBlockedEvent = (request: Request) => {
   win.viewManager.views.get(request.tabId).emitEvent('blocked-ad');
 };
 
-let adblockRunning = false;
-let adblockInitialized = false;
+// Sessions are handled one by one: normal and incognito tabs each have one.
+let loading: Promise<void>;
+
+// The library registers these for each session it enables, but Electron allows
+// one handler per channel. Any registration serves every session.
+const removeLibraryHandlers = () => {
+  ipcMain.removeHandler('@ghostery/adblocker/inject-cosmetic-filters');
+  ipcMain.removeHandler('@ghostery/adblocker/is-mutation-observer-enabled');
+};
 
 export const runAdblockService = async (ses: Electron.Session) => {
-  if (!adblockInitialized) {
-    adblockInitialized = true;
-    await loadFilters();
-  }
+  // Shared, so that a session arriving while the lists load waits for them.
+  loading ??= loadFilters().then(() => {
+    engine.on('request-blocked', emitBlockedEvent);
+    engine.on('request-redirected', emitBlockedEvent);
+  });
+  await loading;
 
-  if (adblockInitialized && !engine) {
-    return;
-  }
+  if (engine.isBlockingEnabled(ses)) return;
 
-  if (adblockRunning) return;
-
-  adblockRunning = true;
-
+  removeLibraryHandlers();
   engine.enableBlockingInSession(ses);
-
-  engine.on('request-blocked', emitBlockedEvent);
-  engine.on('request-redirected', emitBlockedEvent);
 };
 
 export const stopAdblockService = (ses: Electron.Session) => {
-  if (!adblockRunning) return;
-
-  adblockRunning = false;
-
-  engine.disableBlockingInSession(ses);
+  if (engine?.isBlockingEnabled(ses)) engine.disableBlockingInSession(ses);
 };
