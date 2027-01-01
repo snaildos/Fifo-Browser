@@ -35,6 +35,7 @@ export interface ISettings {
   searchEngines: ISearchEngine[];
   startupBehavior: IStartupBehavior;
   warnOnQuit: boolean;
+  sleepInactiveTabs: boolean;
   version: number;
   darkContents: boolean;
   downloadsDialog: boolean;

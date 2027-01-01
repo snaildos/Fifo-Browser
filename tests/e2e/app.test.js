@@ -271,7 +271,7 @@ test('installs from the Chrome Web Store once confirmed', async () => {
       return dialogs().length > seen;
     });
   } catch (error) {
-    // This has failed rarely for an unknown reason, so say what was there.
+    // Say what was on the page if the click had no effect.
     const state = await tab.eval(`JSON.stringify({
       button: document.querySelector('#fifo-add-extension')?.getBoundingClientRect(),
       window: [innerWidth, innerHeight],

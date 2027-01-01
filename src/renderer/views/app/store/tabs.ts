@@ -333,6 +333,7 @@ export class TabsStore {
 
   public pinTab(tab: ITab) {
     tab.isPinned = true;
+    ipcRenderer.send(`pin-view-${store.windowId}`, tab.id, true);
     store.startupTabs.updateStartupTabItem(tab);
     requestAnimationFrame(() => {
       tab.setLeft(0, false);
@@ -343,6 +344,7 @@ export class TabsStore {
 
   public unpinTab(tab: ITab) {
     tab.isPinned = false;
+    ipcRenderer.send(`pin-view-${store.windowId}`, tab.id, false);
     store.startupTabs.updateStartupTabItem(tab);
     requestAnimationFrame(() => {
       tab.setLeft(

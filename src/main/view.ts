@@ -36,6 +36,13 @@ export class View {
 
   public bounds: any;
 
+  // Used to decide when the tab may sleep, see tab-sleep.ts.
+  public asleep = false;
+  public pinned = false;
+  public lastActive = Date.now();
+  private typed = false;
+  private playing = false;
+
   public lastHistoryId: string;
 
   public bookmark: IBookmark;
@@ -101,6 +108,13 @@ export class View {
       },
     );
 
+    this.webContents.on('before-input-event', (e, input) => {
+      const typing = input.key.length === 1 && !input.control && !input.meta;
+      const pasting =
+        input.key.toLowerCase() === 'v' && (input.control || input.meta);
+      if (input.type === 'keyDown' && (typing || pasting)) this.typed = true;
+    });
+
     this.webContents.on('context-menu', (e, params) => {
       const menu = getViewMenu(this.window, params, this.webContents);
       menu.popup();
@@ -122,6 +136,7 @@ export class View {
 
     this.webContents.addListener('did-navigate', async (e, url) => {
       this.browserView.setBackgroundColor('#FFFFFFFF');
+      this.typed = false;
       this.emitSecurity(getSecurityState(url), url);
       this.emitEvent('did-navigate', url);
       await this.addHistoryItem(url);
@@ -156,6 +171,7 @@ export class View {
     });
 
     this.webContents.addListener('did-start-loading', async () => {
+      this.asleep = false;
       this.browserView.setBackgroundColor('#FFFFFFFF');
       this.updateNavigationState();
       this.emitEvent('loading', true);
@@ -271,10 +287,12 @@ export class View {
     });
 
     this.webContents.addListener('media-started-playing', () => {
+      this.playing = true;
       this.emitEvent('media-playing', true);
     });
 
     this.webContents.addListener('media-paused', () => {
+      this.playing = false;
       this.emitEvent('media-paused', true);
     });
 
@@ -290,6 +308,31 @@ export class View {
       horizontal: false,
       vertical: false,
     });
+  }
+
+  public get state() {
+    const contents = this.webContents;
+
+    return {
+      url: contents.getURL(),
+      selected: this.isSelected,
+      asleep: this.asleep,
+      pinned: this.pinned,
+      loading: contents.isLoading(),
+      playing: this.playing || contents.isCurrentlyAudible(),
+      devTools: contents.isDevToolsOpened(),
+      typed: this.typed,
+      lastActive: this.lastActive,
+    };
+  }
+
+  // Reloads a sleeping tab when it is about to be shown.
+  public wake() {
+    this.lastActive = Date.now();
+    if (!this.asleep) return;
+
+    this.asleep = false;
+    this.webContents.reload();
   }
 
   public get webContents() {

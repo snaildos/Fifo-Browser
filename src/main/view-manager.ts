@@ -49,6 +49,11 @@ export class ViewManager extends EventEmitter {
       });
     });
 
+    ipcMain.on(`pin-view-${id}`, (e, tabId: number, pinned: boolean) => {
+      const view = this.views.get(tabId);
+      if (view) view.pinned = pinned;
+    });
+
     ipcMain.on(`add-tab-${id}`, (e, details) => {
       this.create(details);
     });
@@ -190,6 +195,7 @@ export class ViewManager extends EventEmitter {
 
     const { webContents } = view.browserView;
     const { id } = view;
+    view.pinned = !!details.pinned;
 
     this.views.set(id, view);
 
@@ -220,13 +226,16 @@ export class ViewManager extends EventEmitter {
   }
 
   public async select(id: number, focus = true) {
-    console.trace();
     const { selected } = this;
     const view = this.views.get(id);
     if (!view) {
       return;
     }
     this.selectedId = id;
+
+    // The tab being left starts counting as inactive from now.
+    if (selected) selected.lastActive = Date.now();
+    view.wake();
 
     if (selected) {
       this.window.win.removeBrowserView(selected.browserView);
@@ -245,6 +254,9 @@ export class ViewManager extends EventEmitter {
     view.updateBookmark();
 
     await this.fixBounds();
+
+    // Another tab may have been selected while waiting.
+    if (this.selectedId !== id) return;
 
     view.updateNavigationState();
 

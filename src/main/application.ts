@@ -9,6 +9,7 @@ import { checkFiles } from '~/utils/files';
 import { Settings } from './models/settings';
 import { isURL, prefixHttp } from '~/utils';
 import { WindowsService } from './windows-service';
+import { runTabSleepService } from './tab-sleep';
 import { StorageService } from './services/storage';
 import { getMainMenu } from './menus/main';
 import { runAutoUpdaterService } from './services';
@@ -150,6 +151,7 @@ export class Application {
     this.windows.open();
 
     Menu.setApplicationMenu(getMainMenu());
+    runTabSleepService();
     runAutoUpdaterService();
 
     app.on('activate', () => {

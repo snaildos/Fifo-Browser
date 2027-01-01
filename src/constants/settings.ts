@@ -50,6 +50,7 @@ export const DEFAULT_SETTINGS: ISettings = {
     type: 'empty',
   },
   warnOnQuit: false,
+  sleepInactiveTabs: true,
   version: 7,
   downloadsDialog: false,
   downloadsPath: app

@@ -1,7 +1,7 @@
 // Loaded into Fifo's main process by the tests, with `electron -r`. Nothing
 // here is part of the app.
 
-const { app, dialog, session } = require('electron');
+const { app, dialog, session, webContents } = require('electron');
 const { X509Certificate } = require('crypto');
 const fs = require('fs');
 const { join } = require('path');
@@ -42,3 +42,35 @@ app.whenReady().then(() => {
       });
   }
 });
+
+// For the benchmark: only the main process can see memory use and every tab.
+if (process.env.FIFO_TEST_METRICS) {
+  app.whenReady().then(() => {
+    setInterval(() => {
+      const processes = app.getAppMetrics().map((x) => ({
+        type: x.type,
+        workingSetKB: x.memory.workingSetSize,
+        // Only reported on Windows.
+        privateKB: x.memory.privateBytes,
+      }));
+      const tabs = webContents
+        .getAllWebContents()
+        .filter((x) => !x.isDestroyed())
+        .map((x) => ({
+          id: x.id,
+          url: x.getURL(),
+          loading: x.isLoading(),
+          asleep: x.isCrashed(),
+        }));
+
+      // Renamed into place, so the test never reads half a file.
+      const file = join(FIFO_TEST_DIR, 'metrics.json');
+      fs.writeFileSync(`${file}.tmp`, JSON.stringify({ processes, tabs }));
+      try {
+        fs.renameSync(`${file}.tmp`, file);
+      } catch (e) {
+        // Being read just now. The next sample will replace it.
+      }
+    }, 500);
+  });
+}

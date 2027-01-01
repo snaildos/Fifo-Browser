@@ -103,7 +103,12 @@ const launch = async (dir, resolverRules) => {
     APP_DIR,
     `--remote-debugging-port=${port}`,
     `--user-data-dir=${join(dir, 'profile')}`,
-    `--host-resolver-rules=${resolverRules}`,
+    // Left out by the benchmark, which uses the real internet.
+    ...(resolverRules ? [`--host-resolver-rules=${resolverRules}`] : []),
+    // A window covered by others counts as hidden, and then drops the clicks
+    // the tests send to it.
+    '--disable-features=CalculateNativeWinOcclusion',
+    '--disable-backgrounding-occluded-windows',
   ];
 
   const child = spawn(require(join(ROOT, 'node_modules/electron')), args, {

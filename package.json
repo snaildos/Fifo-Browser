@@ -33,6 +33,7 @@
     "start": "electron .",
     "test": "yarn test:unit && yarn build && yarn test:e2e",
     "test:unit": "node --test \"tests/unit/*.test.js\"",
+    "test:bench": "node --test \"tests/bench/*.bench.js\"",
     "test:e2e": "node --test --test-concurrency=1 \"tests/e2e/*.test.js\"",
     "watch": "concurrently \"npm run dev-renderer\" \"npm run dev-webpack\"",
     "compile-windows": "npm run build && electron-builder -w",
