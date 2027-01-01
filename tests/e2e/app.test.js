@@ -368,6 +368,11 @@ test('blocks ads in incognito windows too', async () => {
     incognitoTab.eval('document.title === "Page on secure.test"'),
   );
   assert.equal(await adIsBlocked(incognitoTab), true);
+
+  // The page can load while its tab is never shown in the window.
+  await waitFor('the incognito tab to be on screen', () =>
+    incognitoTab.eval('innerWidth > 0 && innerHeight > 0'),
+  );
 });
 
 test('tells the window when a download starts', async () => {

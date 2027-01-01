@@ -199,7 +199,8 @@ export class ViewManager extends EventEmitter {
 
     this.views.set(id, view);
 
-    if (process.env.ENABLE_EXTENSIONS) {
+    // Extensions only run in the normal session, and refuse other tabs.
+    if (process.env.ENABLE_EXTENSIONS && !this.incognito) {
       Application.instance.sessions.chromeExtensions.addTab(
         webContents,
         this.window.win,
@@ -260,7 +261,11 @@ export class ViewManager extends EventEmitter {
 
     view.updateNavigationState();
 
-    Application.instance.sessions.chromeExtensions.selectTab(view.webContents);
+    if (process.env.ENABLE_EXTENSIONS && !this.incognito) {
+      Application.instance.sessions.chromeExtensions.selectTab(
+        view.webContents,
+      );
+    }
     this.emit('activated', id);
 
     // TODO: this.emitZoomUpdate(false);
