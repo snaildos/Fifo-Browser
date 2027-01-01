@@ -152,6 +152,7 @@ export class AppWindow {
           1
       ) {
         Application.instance.sessions.clearCache('incognito');
+        Application.instance.sessions.forgetIncognitoDownloads();
         Application.instance.sessions.unloadIncognitoExtensions();
       }
 
