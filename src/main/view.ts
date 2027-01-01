@@ -90,8 +90,7 @@ export class View {
 
     this.incognito = incognito;
 
-    this.webContents.userAgent = getUserAgentForURL(
-      this.webContents.userAgent,
+    this.webContents.userAgent = getUserAgentForURL(app.userAgentFallback,
       '',
     );
 
@@ -189,7 +188,7 @@ export class View {
       'did-start-navigation',
       (e, url, isInPlace, isMainFrame) => {
         if (!isMainFrame) return;
-        const newUA = getUserAgentForURL(this.webContents.userAgent, url);
+        const newUA = getUserAgentForURL(app.userAgentFallback, url);
         if (this.webContents.userAgent !== newUA) {
           this.webContents.userAgent = newUA;
         }

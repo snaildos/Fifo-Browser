@@ -9,6 +9,7 @@ interface Options {
   title: string;
   popup: string;
   extensionId: string;
+  preview?: boolean;
 }
 
 export class IBrowserAction {
@@ -53,6 +54,9 @@ export class IBrowserAction {
 
   public wasOpened = false;
 
+  // Manifest V3 support is still in preview.
+  public preview = false;
+
   public constructor(options: Options) {
     makeObservable(this, {
       icon: observable,
@@ -64,7 +68,8 @@ export class IBrowserAction {
       popup: computed,
     });
 
-    const { icon, title, extensionId, popup } = options;
+    const { icon, title, extensionId, popup, preview } = options;
+    this.preview = !!preview;
     this.icon = icon;
     this.title = title;
     this.extensionId = extensionId;

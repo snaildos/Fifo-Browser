@@ -12,10 +12,15 @@ if (process.env.NODE_ENV === 'development') {
 
 import { platform } from 'os';
 import { Application } from './application';
+import { getUserAgentForURL } from './user-agent';
 
 export const isNightly = app.name === 'fifo-nightly';
 
 app.name = isNightly ? 'Fifo Nightly' : 'Fifo';
+
+// Applies to everything that has no user agent of its own, including service
+// workers and popup windows.
+app.userAgentFallback = getUserAgentForURL(app.userAgentFallback, '');
 
 (process.env as any)['ELECTRON_DISABLE_SECURITY_WARNINGS'] = true;
 

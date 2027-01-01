@@ -13,9 +13,12 @@ const COMPONENTS_TO_REMOVE = [
   ` ${app.name}/${app.getVersion()}`,
 ];
 
-// TODO(sentialx): script to update stable Chrome version?
+// Report the bundled Chromium version in the same reduced form Chrome uses
+// (major version only), so it stays correct across Electron upgrades.
+const CHROME_VERSION = `${process.versions.chrome.split('.')[0]}.0.0.0`;
+
 const COMPONENTS_TO_REPLACE: [string | RegExp, string][] = [
-  [CHROME_COMPONENT_PATTERN, ' Chrome/104.0.5112.124'],
+  [CHROME_COMPONENT_PATTERN, ` Chrome/${CHROME_VERSION}`],
 ];
 
 const urlMatchesPatterns = (url: string, patterns: RegExp[]) =>

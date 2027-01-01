@@ -69,16 +69,43 @@ const Time = () => {
   );
 };
 
+// Weather codes as returned by wttr.in.
+const getWeatherIcon = (code: string) => {
+  if (code === '113') return '☀️';
+  if (code === '116') return '⛅';
+  if (['119', '122'].includes(code)) return '☁️';
+  if (['143', '248', '260'].includes(code)) return '🌫️';
+  if (['200', '386', '389', '392', '395'].includes(code)) return '⛈️';
+  if (
+    [
+      '179',
+      '227',
+      '230',
+      '323',
+      '326',
+      '329',
+      '332',
+      '335',
+      '338',
+      '368',
+      '371',
+    ].includes(code)
+  ) {
+    return '🌨️';
+  }
+  return '🌧️';
+};
+
 const Forecast = () => {
   const { data: forecast } = useQuery({
     queryKey: ['weather'],
     queryFn: async () => {
       if (store.isweather == false) {
         try {
-          const res = await (
-            await fetch(`https://wttr.in/?format=%c%20%C`)
-          ).text();
-          return res;
+          const res = await fetch('https://wttr.in/?format=j1');
+          const data = await res.json();
+          const { weatherCode, weatherDesc } = data.current_condition[0];
+          return `${getWeatherIcon(weatherCode)} ${weatherDesc[0].value.trim()}`;
         } catch {
           return 'Failed to load weather :(';
         }
