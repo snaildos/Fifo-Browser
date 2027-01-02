@@ -13,7 +13,13 @@ interface Props {
   onClick?: () => void;
 }
 
-export const Switch = ({ color, clickable, value, onClick, dense }: Props) => {
+export const Switch = ({
+  color = BLUE_500,
+  clickable,
+  value,
+  onClick,
+  dense,
+}: Props) => {
   return (
     <StyledSwitch
       activated={value}
@@ -25,9 +31,4 @@ export const Switch = ({ color, clickable, value, onClick, dense }: Props) => {
       <Thumb dense={dense} activated={value} color={color} />
     </StyledSwitch>
   );
-};
-
-(Switch as any).defaultProps = {
-  color: BLUE_500,
-  defaultValue: false,
 };

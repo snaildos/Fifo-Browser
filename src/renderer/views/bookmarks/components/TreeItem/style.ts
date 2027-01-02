@@ -7,7 +7,7 @@ import { transparency } from '~/renderer/constants';
 import { ICON_FOLDER, ICON_DROPDOWN } from '~/renderer/constants/icons';
 import { ITheme } from '~/interfaces';
 
-export const StyledTreeItem = styled.div`
+export const StyledTreeItem = styled.div<{ theme?: ITheme; selected: boolean }>`
   width: 100%;
   height: 32px;
   display: flex;
@@ -18,20 +18,28 @@ export const StyledTreeItem = styled.div`
 
   ${({ theme, selected }: { theme?: ITheme; selected: boolean }) => css`
     &:hover {
-      background-color: ${theme['pages.lightForeground']
-        ? 'rgba(255, 255, 255, 0.04)'
-        : 'rgba(0, 0, 0, 0.04)'};
+      background-color: ${
+        theme['pages.lightForeground']
+          ? 'rgba(255, 255, 255, 0.04)'
+          : 'rgba(0, 0, 0, 0.04)'
+      };
     }
 
-    background-color: ${selected
-      ? theme['pages.lightForeground']
-        ? 'rgba(255, 255, 255, 0.06)'
-        : 'rgba(0, 0, 0, 0.06)'
-      : 'none'};
+    background-color: ${
+      selected
+        ? theme['pages.lightForeground']
+          ? 'rgba(255, 255, 255, 0.06)'
+          : 'rgba(0, 0, 0, 0.06)'
+        : 'none'
+    };
   `}
 `;
 
-export const DropIcon = styled.div`
+export const DropIcon = styled.div<{
+  visible: boolean;
+  expanded: boolean;
+  theme?: ITheme;
+}>`
   min-width: 24px;
   min-height: 24px;
   margin: 0px 2px;
@@ -58,7 +66,7 @@ export const DropIcon = styled.div`
   `}
 `;
 
-export const FolderIcon = styled.div`
+export const FolderIcon = styled.div<{ theme?: ITheme }>`
   min-width: 24px;
   min-height: 24px;
   opacity: ${transparency.icons.inactive};

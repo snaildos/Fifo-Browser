@@ -23,13 +23,18 @@ export const ItemBase = styled.div`
   height: 90px;
 `;
 
-export const Placeholder = styled(ItemBase)`
+export const Placeholder = styled(ItemBase)<{
+  theme?: ITheme;
+  imageSet: boolean;
+}>`
   box-sizing: border-box;
 
   ${({ theme, imageSet }: { theme?: ITheme; imageSet: boolean }) => css`
     border: 2px dashed
-      ${!imageSet && !theme['pages.lightForeground']
-        ? 'rgba(0, 0, 0, 0.2)'
-        : 'rgba(255, 255, 255, 0.3)'};
+      ${
+        !imageSet && !theme['pages.lightForeground']
+          ? 'rgba(0, 0, 0, 0.2)'
+          : 'rgba(255, 255, 255, 0.3)'
+      };
   `}
 `;

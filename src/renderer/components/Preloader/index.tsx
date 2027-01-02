@@ -16,9 +16,9 @@ export interface Props {
 
 export const Preloader = ({
   style,
-  color,
-  size,
-  thickness,
+  color = BLUE_500,
+  size = 48,
+  thickness = 4,
   value,
   indeterminate,
 }: Props) => {
@@ -41,10 +41,4 @@ export const Preloader = ({
       </StyledPreloader>
     </div>
   );
-};
-
-Preloader.defaultProps = {
-  thickness: 4,
-  size: 48,
-  color: BLUE_500,
 };

@@ -3,7 +3,7 @@
 import styled, { css } from 'styled-components';
 import { ITheme } from '~/interfaces';
 
-export const EmptySection = styled.div`
+export const EmptySection = styled.div<{ theme?: ITheme }>`
   margin-top: 16px;
   padding: 0px 0px 8px 0px;
   overflow: hidden;
@@ -14,9 +14,9 @@ export const EmptySection = styled.div`
   }
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background-color: ${theme['pages.lightForeground']
-      ? 'rgba(255, 255, 255, 0.05)'
-      : '#fafafa'};
+    background-color: ${
+      theme['pages.lightForeground'] ? 'rgba(255, 255, 255, 0.05)' : '#fafafa'
+    };
   `};
 `;
 

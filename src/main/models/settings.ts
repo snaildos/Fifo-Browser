@@ -1,7 +1,9 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, nativeTheme, dialog, app } from 'electron';
+import { nativeTheme, dialog, app } from 'electron';
+import { ipcMain, isTrustedSender } from '~/main/ipc';
 
+import { ISearchEngine } from '~/interfaces';
 import { DEFAULT_SETTINGS, DEFAULT_SEARCH_ENGINES } from '~/constants';
 
 import { promises } from 'fs';
@@ -10,6 +12,7 @@ import { getPath, makeId } from '~/utils';
 import { EventEmitter } from 'events';
 import { runAdblockService, stopAdblockService } from '../services/adblock';
 import { Application } from '../application';
+import { applySecureDns } from '../secure-dns';
 import { WEBUI_BASE_URL } from '~/constants/files';
 import { ISettings } from '~/interfaces';
 
@@ -31,12 +34,10 @@ export class Settings extends EventEmitter {
     );
 
     ipcMain.handle('set-default-browser', async () => {
-      if (
-        !(
-          app.isDefaultProtocolClient('http') &&
-          app.isDefaultProtocolClient('https')
-        )
-      ) {
+      if (!(
+        app.isDefaultProtocolClient('http') &&
+        app.isDefaultProtocolClient('https')
+      )) {
         app.setAsDefaultProtocolClient('http');
         app.setAsDefaultProtocolClient('https');
       }
@@ -45,7 +46,20 @@ export class Settings extends EventEmitter {
     ipcMain.on('get-settings-sync', async (e) => {
       await this.onLoad();
       this.update();
-      e.returnValue = this.object;
+
+      if (isTrustedSender(e)) {
+        e.returnValue = this.object;
+      } else {
+        // Web pages only get what the preload needs.
+        const { doNotTrack, globalPrivacyControl, theme, themeAuto } =
+          this.object;
+        e.returnValue = {
+          doNotTrack,
+          globalPrivacyControl,
+          theme,
+          themeAuto,
+        };
+      }
     });
 
     ipcMain.on('get-settings', async (e) => {
@@ -115,6 +129,8 @@ export class Settings extends EventEmitter {
       });
     }
 
+    applySecureDns(this.object);
+
     const contexts = [
       Application.instance.sessions.view,
       Application.instance.sessions.viewIncognito,
@@ -164,6 +180,13 @@ export class Settings extends EventEmitter {
       if (typeof json.version === 'string' || json.version === 1) {
         json.searchEngines = DEFAULT_SEARCH_ENGINES;
       }
+
+      // Earlier versions saved a suggestions address that is not a URL.
+      json.searchEngines?.forEach((engine: ISearchEngine) => {
+        if (engine.keywordsUrl === 'duckduckgo.com') {
+          engine.keywordsUrl = DEFAULT_SEARCH_ENGINES[0].keywordsUrl;
+        }
+      });
 
       if (json.themeAuto === undefined) {
         json.themeAuto = true;

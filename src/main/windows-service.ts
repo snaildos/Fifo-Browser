@@ -1,7 +1,8 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
 import { AppWindow } from './windows/app';
-import { app, BrowserWindow, ipcMain } from 'electron';
+import { app, BrowserWindow } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { SessionsService } from './sessions-service';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
 
@@ -15,7 +16,6 @@ export class WindowsService {
   constructor(sessions: SessionsService) {
     if (process.env.ENABLE_EXTENSIONS) {
       sessions.chromeExtensions = new ElectronChromeExtensions({
-        modulePath: `${app.getAppPath()}/node_modules/electron-chrome-extensions`,
         session: sessions.view,
         createTab: async (details) => {
           const win =
@@ -39,7 +39,10 @@ export class WindowsService {
         },
         selectTab: (tab, window) => {
           const win = this.list.find((x) => x.win.id === window.id);
-          if (win) win.viewManager.select(tab.id, true);
+          // The library also calls this when Fifo selects a tab itself.
+          // Selecting it again would loop forever.
+          if (!win || win.viewManager.selectedId === tab.id) return;
+          win.viewManager.select(tab.id, true);
           win.send('select-tab-id', tab.id);
         },
         removeTab: (tab, window) => {

@@ -1,6 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain } from 'electron';
+import { ipcMain } from '~/main/ipc';
 // import { getPassword, setPassword, deletePassword } from 'keytar';
 
 import { AppWindow } from '../windows';

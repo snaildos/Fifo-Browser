@@ -6,15 +6,15 @@ import { ITheme } from '~/interfaces';
 import { DialogStyle } from '~/renderer/mixins/dialogs';
 import { TOOLBAR_HEIGHT } from '~/constants/design';
 
-export const StyledApp = styled(DialogStyle)`
+export const StyledApp = styled(DialogStyle)<{ theme?: ITheme }>`
   transition: none;
   padding-bottom: 4px;
 
   ${({ theme }: { theme?: ITheme }) => css`
     background-color: ${theme['searchBox.backgroundColor']};
-    color: ${theme['searchBox.lightForeground']
-      ? 'rgba(255, 255, 255, 0.87)'
-      : 'black'};
+    color: ${
+      theme['searchBox.lightForeground'] ? 'rgba(255, 255, 255, 0.87)' : 'black'
+    };
   `}
 `;
 
@@ -36,7 +36,7 @@ export const Buttons = styled.div`
 
 export const Input = styled.input.attrs(() => ({
   spellCheck: false,
-}))`
+}))<{ theme?: ITheme }>`
   outline: none;
   border: none;
   width: 100%;
@@ -51,9 +51,11 @@ export const Input = styled.input.attrs(() => ({
 
   ${({ theme }: { theme?: ITheme }) => css`
     &::placeholder {
-      color: ${theme['searchBox.lightForeground']
-        ? 'rgba(255, 255, 255, 0.54)'
-        : 'rgba(0, 0, 0, 0.54)'};
+      color: ${
+        theme['searchBox.lightForeground']
+          ? 'rgba(255, 255, 255, 0.54)'
+          : 'rgba(0, 0, 0, 0.54)'
+      };
     }
   `}
 `;
@@ -66,7 +68,7 @@ export const CurrentIcon = styled.div`
   margin-left: 11px;
 `;
 
-export const SearchBox = styled.div`
+export const SearchBox = styled.div<{ theme?: any }>`
   display: flex;
   align-items: center;
 

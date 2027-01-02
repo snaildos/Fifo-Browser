@@ -6,7 +6,7 @@ import { centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 import { getIconByExtension } from '~/renderer/constants/get-icon-ext';
 
-export const StyledDownloadItem = styled.div`
+export const StyledDownloadItem = styled.div<{ theme?: ITheme }>`
   height: 64px;
   background-color: rgba(255, 255, 255, 0.04);
   border-radius: 8px;
@@ -15,17 +15,23 @@ export const StyledDownloadItem = styled.div`
   position: relative;
   overflow: hidden;
   margin-top: 8px;
-  transition: 0.1s background-color, 0.1s border;
+  transition:
+    0.1s background-color,
+    0.1s border;
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background-color: ${theme['dialog.lightForeground']
-      ? `rgba(255, 255, 255, 0.04)`
-      : `rgba(0, 0, 0, 0.02)`};
+    background-color: ${
+      theme['dialog.lightForeground']
+        ? `rgba(255, 255, 255, 0.04)`
+        : `rgba(0, 0, 0, 0.02)`
+    };
 
     &:hover {
-      background-color: ${theme['dialog.lightForeground']
-        ? `rgba(255, 255, 255, 0.06)`
-        : `rgba(0, 0, 0, 0.04)`};
+      background-color: ${
+        theme['dialog.lightForeground']
+          ? `rgba(255, 255, 255, 0.06)`
+          : `rgba(0, 0, 0, 0.04)`
+      };
     }
   `}
 
@@ -51,7 +57,7 @@ export const Progress = styled.div`
   border-radius: 16px;
 `;
 
-export const ProgressBackground = styled.div`
+export const ProgressBackground = styled.div<{ theme?: ITheme }>`
   height: 5px;
   background-color: rgba(255, 255, 255, 0.12);
   border-radius: 16px;
@@ -60,9 +66,11 @@ export const ProgressBackground = styled.div`
   flex: 1;
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background-color: ${theme['dialog.lightForeground']
-      ? `rgba(255, 255, 255, 0.12)`
-      : `rgba(0, 0, 0, 0.12)`};
+    background-color: ${
+      theme['dialog.lightForeground']
+        ? `rgba(255, 255, 255, 0.12)`
+        : `rgba(0, 0, 0, 0.12)`
+    };
   `}
 `;
 
@@ -76,7 +84,7 @@ export const Info = styled.div`
   white-space: nowrap;
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ ext?: string }>`
   width: 24px;
   height: 24px;
   ${centerIcon()};
@@ -89,7 +97,7 @@ export const Icon = styled.div`
   `}
 `;
 
-export const MoreButton = styled.div`
+export const MoreButton = styled.div<{ theme?: ITheme }>`
   width: 36px;
   height: 36px;
   ${centerIcon(20)};
@@ -109,7 +117,7 @@ export const MoreButton = styled.div`
   }
 `;
 
-export const Separator = styled.div`
+export const Separator = styled.div<{ theme?: ITheme }>`
   height: 48px;
   width: 1px;
   margin-left: 16px;
@@ -117,8 +125,10 @@ export const Separator = styled.div`
   background-color: rgba(0, 0, 0, 0.12);
 
   ${({ theme }: { theme?: ITheme }) => css`
-    background-color: ${theme['dialog.lightForeground']
-      ? 'rgba(255, 255, 255, 0.12)'
-      : 'rgba(0, 0, 0, 0.12)'};
+    background-color: ${
+      theme['dialog.lightForeground']
+        ? 'rgba(255, 255, 255, 0.12)'
+        : 'rgba(0, 0, 0, 0.12)'
+    };
   `}
 `;

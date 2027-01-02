@@ -18,7 +18,7 @@ export const Line = styled.div`
   border-radius: 4px;
 `;
 
-export const Placeholder = styled.div`
+export const Placeholder = styled.div<{ hasName: boolean }>`
   -webkit-app-region: no-drag;
   overflow: hidden;
   position: relative;

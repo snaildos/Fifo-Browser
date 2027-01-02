@@ -10,7 +10,7 @@ import {
 import { centerIcon } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 
-export const StyledDropdown = styled.div`
+export const StyledDropdown = styled.div<{ theme: ITheme }>`
   height: 32px;
   min-width: 200px;
   position: relative;
@@ -29,7 +29,7 @@ export const StyledDropdown = styled.div`
   `}
 `;
 
-export const Label = styled.div`
+export const Label = styled.div<{ theme: ITheme }>`
   font-size: 13px;
   margin-left: 8px;
   pointer-events: none;
@@ -39,7 +39,7 @@ export const Label = styled.div`
   `}
 `;
 
-export const DropIcon = styled.div`
+export const DropIcon = styled.div<{ expanded: boolean; theme?: ITheme }>`
   width: 24px;
   height: 24px;
   margin-left: auto;

@@ -10,7 +10,6 @@ export class Store extends DialogStore {
 
   public updateAvailable = false;
 
-  @observable
   public zoomFactor = 1;
 
   public constructor() {

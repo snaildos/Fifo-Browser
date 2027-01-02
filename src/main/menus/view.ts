@@ -2,8 +2,9 @@
 
 import { AppWindow } from '../windows';
 import { clipboard, Menu } from 'electron';
-import { isURL, prefixHttp } from '~/utils';
+import { getSearchUrl, isURL, prefixHttp } from '~/utils';
 import { saveAs, viewSource, printPage } from './common-actions';
+import { Application } from '../application';
 
 export const getViewMenu = (
   appWindow: AppWindow,
@@ -27,7 +28,7 @@ export const getViewMenu = (
         },
       },
       {
-        label: 'Open link in new tab',
+        label: 'Open link in background tab',
         click: () => {
           appWindow.viewManager.create(
             {
@@ -111,26 +112,6 @@ export const getViewMenu = (
     ]);
   }
 
-  if (params.mediaFlags.canShowPictureInPicture) {
-    menuItems = menuItems.concat([
-      {
-        type: 'checkbox',
-        label: 'Picture in Picture',
-        checked: params.mediaFlags.isShowingPictureInPicture,
-        click: () => {
-          webContents.executeJavaScript(
-            params.mediaFlags.isShowingPictureInPicture
-              ? `document.exitPictureInPicture()`
-              : `document.elementFromPoint(${params.x}, ${params.y}).requestPictureInPicture()`,
-          );
-        },
-      },
-      {
-        type: 'separator',
-      },
-    ]);
-  }
-
   if (params.isEditable) {
     menuItems = menuItems.concat([
       {
@@ -184,9 +165,9 @@ export const getViewMenu = (
     ]);
   }
 
-  if (params.selectionText !== '') {
-    const trimmedText = params.selectionText.trim();
+  const trimmedText = params.selectionText.trim();
 
+  if (trimmedText !== '') {
     if (isURL(trimmedText)) {
       menuItems = menuItems.concat([
         {
@@ -208,6 +189,34 @@ export const getViewMenu = (
     }
   }
 
+  // Never send what is selected in a password box to a search engine.
+  if (trimmedText !== '' && params.formControlType !== 'input-password') {
+    const { searchEngines, searchEngine } =
+      Application.instance.settings.object;
+    const engine = searchEngines[searchEngine];
+    const words = trimmedText.replace(/\s+/g, ' ');
+    const preview = words.length > 30 ? `${words.slice(0, 30)}…` : words;
+
+    menuItems = menuItems.concat([
+      {
+        // A single & would underline the next letter instead of showing.
+        label: `Search ${engine.name} for "${preview}"`.replace(/&/g, '&&'),
+        click: () => {
+          appWindow.viewManager.create(
+            {
+              url: getSearchUrl(engine.url, words),
+              active: true,
+            },
+            true,
+          );
+        },
+      },
+      {
+        type: 'separator',
+      },
+    ]);
+  }
+
   if (
     !params.hasImageContents &&
     params.linkURL === '' &&
@@ -218,17 +227,17 @@ export const getViewMenu = (
       {
         label: 'Go back',
         accelerator: 'Alt+Left',
-        enabled: webContents.canGoBack(),
+        enabled: webContents.navigationHistory.canGoBack(),
         click: () => {
-          webContents.goBack();
+          webContents.navigationHistory.goBack();
         },
       },
       {
         label: 'Go forward',
         accelerator: 'Alt+Right',
-        enabled: webContents.canGoForward(),
+        enabled: webContents.navigationHistory.canGoForward(),
         click: () => {
-          webContents.goForward();
+          webContents.navigationHistory.goForward();
         },
       },
       {

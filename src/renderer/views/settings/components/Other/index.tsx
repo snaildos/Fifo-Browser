@@ -23,6 +23,25 @@ const TogglehttpsEnforce = observer(() => {
   );
 });
 
+const ToggleSleepInactiveTabs = observer(() => {
+  const { sleepInactiveTabs } = store.settings;
+
+  return (
+    <Row onClick={onSwitchChange('sleepInactiveTabs')}>
+      <div>
+        <Title>Sleep inactive tabs</Title>
+        <SecondaryText>
+          Saves memory when many tabs are open. A sleeping tab reloads when you
+          return to it.
+        </SecondaryText>
+      </div>
+      <Control>
+        <Switch value={sleepInactiveTabs} />
+      </Control>
+    </Row>
+  );
+});
+
 export const Other = () => {
   return (
     <>
@@ -32,6 +51,7 @@ export const Other = () => {
         categories.
       </Title>
       <TogglehttpsEnforce />
+      <ToggleSleepInactiveTabs />
       <httpsEnforce />
     </>
   );

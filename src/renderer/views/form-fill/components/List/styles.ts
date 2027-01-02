@@ -13,7 +13,7 @@ export const StyledList = styled.div`
   ${noButtons()};
 `;
 
-export const StyledItem = styled.div`
+export const StyledItem = styled.div<{ subtext: boolean }>`
   width: 100%;
   display: flex;
   flex-direction: column;

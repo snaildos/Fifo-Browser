@@ -2,7 +2,10 @@
 
 import styled, { css } from 'styled-components';
 
-export const StyledPreloader = styled.div`
+export const StyledPreloader = styled.div<{
+  size: number;
+  indeterminate: boolean;
+}>`
   transform-origin: center center;
   z-index: 5;
   transform: rotate(-89deg);
@@ -34,7 +37,12 @@ export const StyledPreloader = styled.div`
   }
 `;
 
-export const Path = styled.circle`
+export const Path = styled.circle<{
+  color: string;
+  thickness: number;
+  value: number;
+  indeterminate: boolean;
+}>`
   stroke-linecap: square;
   ${({
     color,
@@ -51,10 +59,12 @@ export const Path = styled.circle`
     stroke-dashoffset: ${199 - value * (199 - 82)}px;
     stroke-width: ${thickness};
     stroke: ${color};
-    animation: ${indeterminate
-      ? `preloader-dash 1.5s ease-in-out infinite,
+    animation: ${
+      indeterminate
+        ? `preloader-dash 1.5s ease-in-out infinite,
     color 6s ease-in-out infinite`
-      : ''};
+        : ''
+    };
     transition: 0.3s stroke ${indeterminate ? ', 0.3s stroke-dasharray' : ''};
   `};
 `;

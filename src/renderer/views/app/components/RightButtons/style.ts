@@ -9,7 +9,7 @@ export const Buttons = styled.div`
   margin-right: 4px;
 `;
 
-export const Separator = styled.div`
+export const Separator = styled.div<{ theme?: ITheme }>`
   height: 16px;
   width: 1px;
   margin-left: 4px;

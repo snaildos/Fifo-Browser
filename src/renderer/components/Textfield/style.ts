@@ -15,7 +15,7 @@ interface StyledTextfieldProps {
   width?: number;
   dark: boolean;
 }
-export const StyledTextfield = styled.div`
+export const StyledTextfield = styled.div<StyledTextfieldProps>`
   ${({ width, dark }: StyledTextfieldProps) => css`
     width: ${width === undefined ? 280 : width}px;
     background-color: ${dark ? 'rgba(255, 255, 255, 0.06)' : '#f5f5f5'};
@@ -35,7 +35,7 @@ interface InputProps {
   dark: boolean;
 }
 
-export const Input = styled.input`
+export const Input = styled.input<InputProps>`
   width: 100%;
   height: 55px;
   font-size: 16px;
@@ -55,9 +55,11 @@ export const Input = styled.input`
 
     &::placeholder {
       text-shadow: 0px 0px 0px
-        ${dark
-          ? `rgba(255, 255, 255, ${transparency.text.medium})`
-          : `rgba(0, 0, 0, ${transparency.text.medium})`};
+        ${
+          dark
+            ? `rgba(255, 255, 255, ${transparency.text.medium})`
+            : `rgba(0, 0, 0, ${transparency.text.medium})`
+        };
     }
   `}
 
@@ -74,10 +76,13 @@ interface LabelProps {
   dark: boolean;
 }
 
-export const Label = styled.div`
+export const Label = styled.div<LabelProps>`
   left: 12px;
   position: absolute;
-  transition: 0.2s font-size, 0.2s color, 0.2s margin-top;
+  transition:
+    0.2s font-size,
+    0.2s color,
+    0.2s margin-top;
   transition-timing-function: ${EASING_FUNCTION};
   -webkit-font-smoothing: antialiased;
   ${centerVertical()};
@@ -85,16 +90,18 @@ export const Label = styled.div`
   ${({ activated, focused, color, dark }: LabelProps) => css`
     font-size: ${activated ? 12 : 16}px;
     margin-top: ${activated ? -12 : 0}px;
-    color: ${focused
-      ? color
-      : dark
-      ? `rgba(255, 255, 255, ${transparency.text.medium})`
-      : `rgba(0, 0, 0, ${transparency.text.medium})`};
+    color: ${
+      focused
+        ? color
+        : dark
+          ? `rgba(255, 255, 255, ${transparency.text.medium})`
+          : `rgba(0, 0, 0, ${transparency.text.medium})`
+    };
     ${activated ? robotoMedium() : robotoRegular()};
   `}
 `;
 
-export const Indicator = styled.div`
+export const Indicator = styled.div<{ focused: boolean; color: string }>`
   height: 2px;
   margin-left: auto;
   margin-right: auto;
@@ -110,7 +117,7 @@ export const Indicator = styled.div`
   `}
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ src: string; dark: boolean }>`
   width: 36px;
   height: 36px;
   position: absolute;

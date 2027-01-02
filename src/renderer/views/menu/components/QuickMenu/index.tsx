@@ -91,6 +91,11 @@ const addNewTab = (url: string) => {
   store.hide();
 };
 
+const openDownloadsFolder = () => {
+  ipcRenderer.invoke('open-downloads-folder');
+  store.hide();
+};
+
 const goToWebUIPage = (name: string) => () => {
   addNewTab(getWebUIURL(name));
 };
@@ -247,7 +252,7 @@ export const QuickMenu = observer(() => {
             <Icon icon={ICON_BOOKMARKS} />
             <MenuItemTitle>Bookmarks</MenuItemTitle>
           </MenuItem>
-          <MenuItem disabled onClick={goToWebUIPage('downloads')}>
+          <MenuItem onClick={openDownloadsFolder}>
             <Icon icon={ICON_DOWNLOAD} />
             <MenuItemTitle>Downloads</MenuItemTitle>
           </MenuItem>
@@ -259,7 +264,7 @@ export const QuickMenu = observer(() => {
           {/* TODO: <MenuItem onClick={goToWebUIPage('extensions')}> */}
           <MenuItem
             onClick={goToURL(
-              'https://chrome.google.com/webstore/category/extensions',
+              'https://chromewebstore.google.com/category/extensions',
             )}
           >
             <Icon icon={ICON_EXTENSIONS} />

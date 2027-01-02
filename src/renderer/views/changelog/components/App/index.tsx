@@ -54,7 +54,9 @@ const commit = () => {
 };
 
 export default observer(() => {
-  window.onload = function () {
+  // Runs once the sections are in the document. window.onload cannot be used
+  // here: React renders asynchronously, after the load event has fired.
+  React.useEffect(() => {
     const oldver = store.settings.changelog;
     const newver = '1.3.3';
     if (newver >= oldver) {
@@ -71,7 +73,7 @@ export default observer(() => {
     page = 1;
     document.getElementsByClassName('banner1')[0].classList.add('active');
     // console.log(await defaultBrowser());
-  };
+  }, []);
 
   return (
     <ThemeProvider theme={{ ...store.theme }} style={{ position: 'relative' }}>
@@ -98,12 +100,12 @@ export default observer(() => {
         >
           What has been changed?
         </Description>
-        <Description>
-          Introducing Fifo Final 2022 Update (v1.3.3)
-        </Description>
+        <Description>Introducing Fifo Final 2022 Update (v1.3.3)</Description>
         <Description>- Add AMOLED Mode</Description>
         <Description>- Rewrite Setup System</Description>
-        <Description>- Fixed issues with dark mode not being applied</Description>
+        <Description>
+          - Fixed issues with dark mode not being applied
+        </Description>
         <Description>- Fixed time not being update on newtab</Description>
         <Description>- Update over 400 dependencies</Description>
         <Description>- Security architecture upgrade</Description>

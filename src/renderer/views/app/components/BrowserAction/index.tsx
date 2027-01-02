@@ -29,13 +29,31 @@ const showPopup = (
   );
 };
 
+const PREVIEW_WARNING_KEY = 'mv3PreviewWarningShown';
+
+const showPreviewWarning = async () => {
+  if (localStorage.getItem(PREVIEW_WARNING_KEY)) return;
+  localStorage.setItem(PREVIEW_WARNING_KEY, 'true');
+
+  await remote.dialog.showMessageBox(remote.getCurrentWindow(), {
+    type: 'warning',
+    title: 'Fifo',
+    message: 'Manifest V3 extension support is in preview',
+    detail:
+      'Some features of this extension may not work correctly yet. This message is only shown once.',
+    buttons: ['OK'],
+  });
+};
+
 const onClick =
-  (data: IBrowserAction) => (e: React.MouseEvent<HTMLDivElement>) => {
+  (data: IBrowserAction) => async (e: React.MouseEvent<HTMLDivElement>) => {
     if (data.tabId) {
       // TODO:
       //extensionsRenderer.browserAction.onClicked(data.extensionId, data.tabId);
       const { left, top, width, height } =
         e.currentTarget.getBoundingClientRect();
+
+      if (data.preview) await showPreviewWarning();
 
       ipcRenderer.invoke(
         'crx-msg-remote',

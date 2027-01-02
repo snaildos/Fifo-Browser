@@ -20,7 +20,7 @@ export const CloseButton = () => {
   );
 };
 
-export const Dialog = styled.div`
+export const Dialog = styled.div<{ visible: boolean }>`
   width: 100%;
   max-width: 512px;
   height: fit-content;

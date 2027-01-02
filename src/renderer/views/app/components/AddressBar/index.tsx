@@ -4,13 +4,14 @@ import * as React from 'react';
 import { observer } from 'mobx-react-lite';
 
 import store from '../../store';
-import { isURL } from '~/utils';
+import { isURL, getSearchUrl } from '~/utils';
 import { callViewMethod } from '~/utils/view';
 import { ipcRenderer } from 'electron';
 import { ToolbarButton } from '../ToolbarButton';
 import { StyledAddressBar, InputContainer, Input, Text } from './style';
 import { ICON_SEARCH } from '~/renderer/constants';
 import { SiteButtons } from '../SiteButtons';
+import { SecurityIndicator } from '../SecurityIndicator';
 import { DEFAULT_TITLEBAR_HEIGHT } from '~/constants/design';
 import { NEWTAB_URL } from '~/constants/tabs';
 
@@ -88,7 +89,7 @@ const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
             : `https://${value}`
           : value;
     } else {
-      url = store.settings.searchEngine.url.replace('%s', value);
+      url = getSearchUrl(store.settings.searchEngine.url, value);
     }
 
     store.tabs.selectedTab.addressbarValue = url;
@@ -179,6 +180,7 @@ export const AddressBar = observer(() => {
         inhertTextColor
         iconStyle={{ transform: 'scale(-1,1)' }}
       />
+      <SecurityIndicator />
       <InputContainer>
         <Input
           ref={(r) => (store.inputRef = r)}

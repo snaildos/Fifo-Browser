@@ -32,7 +32,7 @@ export const Colors = styled.div`
   justify-content: center;
 `;
 
-export const Color = styled.div`
+export const Color = styled.div<{ color: string }>`
   min-width: 16px;
   height: 16px;
   cursor: pointer;

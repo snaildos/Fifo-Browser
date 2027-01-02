@@ -1,5 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+import { SecurityState } from '~/utils/security';
 import { ipcRenderer } from 'electron';
 import { observable, computed, action, makeObservable } from 'mobx';
 import * as React from 'react';
@@ -58,6 +59,8 @@ export class ITab {
 
   public url = '';
 
+  public security: { state: SecurityState; url: string } = null;
+
   public blockedAds = 0;
 
   public hasCredentials = false;
@@ -101,6 +104,7 @@ export class ITab {
       title: observable,
       color: observable,
       blockedAds: observable,
+      security: observable,
       hasCredentials: observable,
       isSelected: computed,
       isHovered: computed,

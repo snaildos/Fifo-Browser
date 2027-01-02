@@ -47,7 +47,7 @@ export const StyledSection = styled.div`
   }
 `;
 
-export const Button = styled.div`
+export const Button = styled.div<{ theme?: ITheme }>`
   -webkit-tap-highlight-color: transparent;
   align-items: center;
   border: 1px solid rgb(138, 180, 248);
@@ -82,7 +82,7 @@ export const Button = styled.div`
   }
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ icon?: string; theme?: ITheme }>`
   /* margin-right: 12px; */
   width: 20px;
   height: 20px;

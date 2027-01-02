@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { app, ipcMain, Menu } from 'electron';
+import { app, Menu } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { isAbsolute, extname } from 'path';
 import { existsSync } from 'fs';
 import { SessionsService } from './sessions-service';
@@ -8,6 +9,8 @@ import { checkFiles } from '~/utils/files';
 import { Settings } from './models/settings';
 import { isURL, prefixHttp } from '~/utils';
 import { WindowsService } from './windows-service';
+import { runTabSleepService } from './tab-sleep';
+import { runSecureDnsService } from './secure-dns';
 import { StorageService } from './services/storage';
 import { getMainMenu } from './menus/main';
 import { runAutoUpdaterService } from './services';
@@ -146,9 +149,11 @@ export class Application {
     await this.storage.run();
     await this.dialogs.run();
 
+    runSecureDnsService();
     this.windows.open();
 
     Menu.setApplicationMenu(getMainMenu());
+    runTabSleepService();
     runAutoUpdaterService();
 
     app.on('activate', () => {

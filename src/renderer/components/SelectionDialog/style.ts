@@ -4,7 +4,10 @@ import styled, { css } from 'styled-components';
 import { shadows } from '~/renderer/mixins';
 import { ITheme } from '~/interfaces';
 
-export const StyledSmallDialog = styled.div`
+export const StyledSmallDialog = styled.div<{
+  visible: boolean;
+  theme?: ITheme;
+}>`
   width: fit-content;
   position: fixed;
   top: 16px;

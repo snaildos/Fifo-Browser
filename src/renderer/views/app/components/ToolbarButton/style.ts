@@ -9,7 +9,14 @@ import {
 } from '~/constants/design';
 import { ITheme } from '~/interfaces';
 
-export const Icon = styled.div`
+export const Icon = styled.div<{
+  size: number;
+  disabled: boolean;
+  opacity: number;
+  autoInvert?: boolean;
+  dense?: boolean;
+  theme?: ITheme;
+}>`
   width: 100%;
   height: 100%;
   will-change: background-image;
@@ -33,13 +40,18 @@ export const Icon = styled.div`
   }) => css`
     ${centerIcon(size)};
     opacity: ${disabled ? 0.25 : opacity};
-    filter: ${autoInvert && theme['toolbar.lightForeground']
-      ? 'invert(100%)'
-      : 'none'};
+    filter: ${
+      autoInvert && theme['toolbar.lightForeground'] ? 'invert(100%)' : 'none'
+    };
   `};
 `;
 
-export const Button = styled.div`
+export const Button = styled.div<{
+  theme: ITheme;
+  toggled: boolean;
+  disabled: boolean;
+  dense: boolean;
+}>`
   border-radius: 2px;
   position: relative;
   transition: 0.2s background-color;
@@ -63,26 +75,34 @@ export const Button = styled.div`
     pointer-events: ${disabled ? 'none' : 'inherit'};
     -webkit-app-region: ${disabled ? 'drag' : 'no-drag'};
 
-    background-color: ${toggled
-      ? theme['toolbar.lightForeground']
-        ? 'rgba(255, 255, 255, 0.12)'
-        : 'rgba(0, 0, 0, 0.1)'
-      : 'none'};
+    background-color: ${
+      toggled
+        ? theme['toolbar.lightForeground']
+          ? 'rgba(255, 255, 255, 0.12)'
+          : 'rgba(0, 0, 0, 0.1)'
+        : 'none'
+    };
 
     &:active {
-      background-color: ${theme['toolbar.lightForeground']
-        ? 'rgba(255, 255, 255, 0.12)'
-        : 'rgba(0, 0, 0, 0.1)'} !important;
+      background-color: ${
+        theme['toolbar.lightForeground']
+          ? 'rgba(255, 255, 255, 0.12)'
+          : 'rgba(0, 0, 0, 0.1)'
+      } !important;
     }
 
-    ${!toggled &&
-    css`
-      &:hover {
-        background-color: ${theme['toolbar.lightForeground']
-          ? 'rgba(255, 255, 255, 0.08)'
-          : 'rgba(0, 0, 0, 0.06)'};
-      }
-    `};
+    ${
+      !toggled &&
+      css`
+        &:hover {
+          background-color: ${
+            theme['toolbar.lightForeground']
+              ? 'rgba(255, 255, 255, 0.08)'
+              : 'rgba(0, 0, 0, 0.06)'
+          };
+        }
+      `
+    };
   `};
 `;
 
@@ -93,7 +113,7 @@ interface BadgeProps {
   top: number;
 }
 
-export const Badge = styled.div`
+export const Badge = styled.div<BadgeProps>`
   position: absolute;
   padding: 1px 3px;
   border-radius: 8px;
@@ -109,7 +129,7 @@ export const Badge = styled.div`
   `};
 `;
 
-export const PreloaderBg = styled.div`
+export const PreloaderBg = styled.div<{ theme: ITheme }>`
   width: 32px;
   height: 32px;
 
@@ -122,8 +142,10 @@ export const PreloaderBg = styled.div`
 
   ${({ theme }: { theme: ITheme }) => css`
     border: 3px solid
-      ${theme['toolbar.lightForeground']
-        ? 'rgba(255, 255, 255, 0.1)'
-        : 'rgba(0, 0, 0, 0.06)'};
+      ${
+        theme['toolbar.lightForeground']
+          ? 'rgba(255, 255, 255, 0.1)'
+          : 'rgba(0, 0, 0, 0.06)'
+      };
   `};
 `;

@@ -157,7 +157,9 @@ const WeatherToggle = observer(() => {
 });
 
 export default observer(() => {
-  window.onload = function () {
+  // Runs once the sections are in the document. window.onload cannot be used
+  // here: React renders asynchronously, after the load event has fired.
+  React.useEffect(() => {
     page = 1;
     document.getElementsByClassName('Dark')[0].classList.add('active');
     store.settings.theme = 'wexond-dark';
@@ -165,7 +167,7 @@ export default observer(() => {
     // console.log(await defaultBrowser());
     document.getElementsByClassName('duckduckgo')[0].classList.add('active');
     engineset('duckduckgo');
-  };
+  }, []);
 
   return (
     <ThemeProvider theme={{ ...store.theme }} style={{ position: 'relative' }}>

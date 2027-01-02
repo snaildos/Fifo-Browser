@@ -1,21 +1,22 @@
 {
   "compilerOptions": {
     "outDir": "./build/",
+    "rootDir": "./",
+    "strict": false,
     "noImplicitAny": true,
     "noImplicitReturns": true,
     "noImplicitThis": true,
     "alwaysStrict": true,
     "skipLibCheck": true,
-    "module": "None",
+    "module": "commonjs",
     "target": "es2017",
-    "jsx": "react",
+    "jsx": "react-jsx",
     "allowJs": true,
     "sourceMap": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "allowSyntheticDefaultImports": true,
     "lib": ["dom", "esnext"],
     "experimentalDecorators": true,
-    "baseUrl": "./",
     "paths": {
       "~/*": ["./src/*"]
     }

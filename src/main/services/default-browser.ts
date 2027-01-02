@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, shell } from 'electron';
+import { shell } from 'electron';
+import { ipcMain } from '~/main/ipc';
 const defaultBrowser = require('x-default-browser');
 const os = require('os');
 

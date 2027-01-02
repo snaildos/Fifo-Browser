@@ -1,9 +1,9 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { protocol } from 'electron';
+import { net, protocol } from 'electron';
 import { join } from 'path';
-import { ERROR_PROTOCOL, WEBUI_PROTOCOL } from '~/constants/files';
-import { URL } from 'url';
+import { WEBUI_PROTOCOL } from '~/constants/files';
+import { URL, pathToFileURL } from 'url';
 
 protocol.registerSchemesAsPrivileged([
   {
@@ -19,34 +19,18 @@ protocol.registerSchemesAsPrivileged([
   },
 ]);
 
+const serveFile = (path: string) => net.fetch(pathToFileURL(path).toString());
+
 export const registerProtocol = (session: Electron.Session) => {
-  session.protocol.registerFileProtocol(
-    ERROR_PROTOCOL,
-    (request, callback: any) => {
+  if (process.env.NODE_ENV !== 'development') {
+    session.protocol.handle(WEBUI_PROTOCOL, (request) => {
       const parsed = new URL(request.url);
 
-      if (parsed.hostname === 'network-error') {
-        return callback({
-          path: join(__dirname, '../static/pages/', `network-error.html`),
-        });
+      if (parsed.pathname === '/') {
+        return serveFile(join(__dirname, `${parsed.hostname}.html`));
       }
-    },
-  );
 
-  if (process.env.NODE_ENV !== 'development') {
-    session.protocol.registerFileProtocol(
-      WEBUI_PROTOCOL,
-      (request, callback: any) => {
-        const parsed = new URL(request.url);
-
-        if (parsed.pathname === '/') {
-          return callback({
-            path: join(__dirname, `${parsed.hostname}.html`),
-          });
-        }
-
-        callback({ path: join(__dirname, parsed.pathname) });
-      },
-    );
+      return serveFile(join(__dirname, parsed.pathname));
+    });
   }
 };

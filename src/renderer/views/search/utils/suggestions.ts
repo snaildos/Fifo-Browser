@@ -10,6 +10,17 @@ interface HistorySuggestion extends IHistoryItem {
   isSearch?: boolean;
 }
 
+const decodeQuery = (value: string) => {
+  const spaced = value.replace(/\+/g, ' ');
+
+  try {
+    return decodeURIComponent(spaced);
+  } catch (e) {
+    // Not valid percent-encoding, so show it as it is.
+    return spaced;
+  }
+};
+
 export const getHistorySuggestions = (filter: string) => {
   filter = filter.trim().toLowerCase();
 
@@ -42,11 +53,7 @@ export const getHistorySuggestions = (filter: string) => {
         store.searchEngine.url.replace('%s', '').replace(regex, ''),
       ) !== -1
     ) {
-      const query = urlPart
-        .split('q=')[1]
-        .split('&')[0]
-        .replace(/\+/g, ' ')
-        .replace(/%20/g, ' ');
+      const query = decodeQuery(urlPart.split('q=')[1].split('&')[0]);
       if (
         query.startsWith(filter) &&
         urlMatchedItems.filter((x) => x.url === query).length === 0

@@ -22,6 +22,9 @@ export class Store extends DialogStore {
   // Computed
 
   public get domain() {
+    // Empty until a tab is previewed.
+    if (!this.url) return '';
+
     const parsed = new URL(this.url);
     if (
       WEBUI_BASE_URL.startsWith(WEBUI_PROTOCOL) &&

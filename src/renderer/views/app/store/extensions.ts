@@ -10,6 +10,7 @@ import { promises } from 'fs';
 import { ipcRenderer } from 'electron';
 import store from '.';
 import { extensionMainChannel } from '~/common/rpc/extensions';
+import { ICON_EXTENSIONS } from '~/renderer/constants/icons';
 
 export class ExtensionsStore {
   public browserActions: IBrowserAction[] = [];
@@ -46,47 +47,58 @@ export class ExtensionsStore {
     if (this.defaultBrowserActions.find((x) => x.extensionId === extension.id))
       return;
 
-    if (extension.manifest.browser_action) {
-      const { default_icon, default_title } = extension.manifest.browser_action;
+    const { manifest } = extension;
+    const isV3 = manifest.manifest_version === 3;
+    const action = isV3 ? manifest.action : manifest.browser_action;
 
-      let icon1 = default_icon;
+    if (!action) return;
 
-      if (typeof icon1 === 'object') {
-        icon1 =
-          Object.values(default_icon)[Object.keys(default_icon).length - 1];
-      }
+    const icon = await this.loadIcon(
+      extension.path,
+      action.default_icon || manifest.icons,
+    );
 
-      const data = await promises.readFile(
-        join(extension.path, icon1 as string),
-      );
+    if (this.defaultBrowserActions.find((x) => x.extensionId === extension.id))
+      return;
 
-      if (
-        this.defaultBrowserActions.find((x) => x.extensionId === extension.id)
-      )
-        return;
+    const browserAction = new IBrowserAction({
+      extensionId: extension.id,
+      icon,
+      title: action.default_title || extension.name,
+      popup: action.default_popup,
+      preview: isV3,
+    });
 
-      const icon = window.URL.createObjectURL(new Blob([data]));
-      const browserAction = new IBrowserAction({
-        extensionId: extension.id,
-        icon,
-        title: default_title,
-        popup: extension.manifest?.browser_action?.default_popup,
-      });
+    this.defaultBrowserActions.push(browserAction);
 
-      this.defaultBrowserActions.push(browserAction);
+    for (const tab of store.tabs.list) {
+      this.addBrowserActionToTab(tab.id, browserAction);
+    }
+  }
 
-      for (const tab of store.tabs.list) {
-        this.addBrowserActionToTab(tab.id, browserAction);
-      }
+  // Icons are optional, either a single path or a map of size to path.
+  private async loadIcon(
+    extensionPath: string,
+    icons: string | Record<string, string>,
+  ): Promise<string> {
+    const file = typeof icons === 'object' ? Object.values(icons).pop() : icons;
+
+    if (!file) return ICON_EXTENSIONS;
+
+    try {
+      const data = await promises.readFile(join(extensionPath, file));
+      return window.URL.createObjectURL(new Blob([data]));
+    } catch (e) {
+      console.error(e);
+      return ICON_EXTENSIONS;
     }
   }
 
   public async load() {
     if (!process.env.ENABLE_EXTENSIONS) return;
 
-    const extensions: Electron.Extension[] = await ipcRenderer.invoke(
-      'get-extensions',
-    );
+    const extensions: Electron.Extension[] =
+      await ipcRenderer.invoke('get-extensions');
 
     await Promise.all(extensions.map((x) => this.loadExtension(x)));
   }

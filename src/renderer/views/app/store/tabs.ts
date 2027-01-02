@@ -171,6 +171,8 @@ export class TabsStore {
         if (event === 'pinned') tab.isPinned = args[0];
         if (event === 'credentials') tab.hasCredentials = args[0];
 
+        if (event === 'security-updated') tab.security = args[0];
+
         if (event === 'url-updated') {
           const [url] = args;
           tab.url = url;
@@ -331,6 +333,7 @@ export class TabsStore {
 
   public pinTab(tab: ITab) {
     tab.isPinned = true;
+    ipcRenderer.send(`pin-view-${store.windowId}`, tab.id, true);
     store.startupTabs.updateStartupTabItem(tab);
     requestAnimationFrame(() => {
       tab.setLeft(0, false);
@@ -341,6 +344,7 @@ export class TabsStore {
 
   public unpinTab(tab: ITab) {
     tab.isPinned = false;
+    ipcRenderer.send(`pin-view-${store.windowId}`, tab.id, false);
     store.startupTabs.updateStartupTabItem(tab);
     requestAnimationFrame(() => {
       tab.setLeft(

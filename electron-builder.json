@@ -6,11 +6,19 @@
   },
   "generateUpdatesFilesForAllChannels": true,
   "asar": true,
+  "electronFuses": {
+    "enableCookieEncryption": true
+  },
   "directories": {
     "output": "dist",
     "buildResources": "static/icons"
   },
-  "files": ["build/**/*", "package.json", "static/**/*"],
+  "files": [
+    "build/**/*",
+    "package.json",
+    "static/**/*",
+    "!**/node_modules/electron/**"
+  ],
   "publish": "github",
   "linux": {
     "category": "Browser",
@@ -29,11 +37,11 @@
     "target": [
       {
         "target": "nsis-web",
-        "arch": ["x64", "ia32"]
+        "arch": ["x64"]
       },
       {
         "target": "zip",
-        "arch": ["x64", "ia32"]
+        "arch": ["x64"]
       }
     ]
   },

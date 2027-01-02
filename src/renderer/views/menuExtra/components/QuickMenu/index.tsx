@@ -15,7 +15,7 @@ import {
 } from './style';
 import store from '../../store';
 import { ipcRenderer, remote, shell } from 'electron';
-import * as copy from 'copy-to-clipboard';
+import copy from 'copy-to-clipboard';
 // import { WEBUI_BASE_URL, WEBUI_URL_SUFFIX } from '~/constants/files';
 import {
   ICON_FIRE,

@@ -26,7 +26,7 @@ export const Buttons = styled.div`
   float: right;
 `;
 
-export const Line = styled.div`
+export const Line = styled.div<{ theme?: ITheme }>`
   height: 1px;
   width: 100%;
   margin-top: 4px;
@@ -37,7 +37,9 @@ export const Line = styled.div`
   `};
 `;
 
-export const MenuItem = styled.div`
+export const MenuItem = styled.div<
+  { arrow?: boolean; disabled?: boolean } & { theme?: ITheme }
+>`
   height: 40px;
   align-items: center;
   display: flex;
@@ -64,17 +66,18 @@ export const MenuItem = styled.div`
       }
     `};
 
-  ${({ disabled }: { arrow?: boolean; disabled?: boolean }) =>
-    css`
-      pointer-events: ${disabled ? 'none' : 'inherit'};
-      opacity: ${disabled ? 0.54 : 1};
-    `};
+  ${({ disabled }: { arrow?: boolean; disabled?: boolean }) => css`
+    pointer-events: ${disabled ? 'none' : 'inherit'};
+    opacity: ${disabled ? 0.54 : 1};
+  `};
 
   &:hover {
     ${({ theme }: { theme?: ITheme }) => css`
-      background-color: ${theme['dialog.lightForeground']
-        ? 'rgba(255, 255, 255, 0.06)'
-        : 'rgba(0, 0, 0, 0.03)'};
+      background-color: ${
+        theme['dialog.lightForeground']
+          ? 'rgba(255, 255, 255, 0.06)'
+          : 'rgba(0, 0, 0, 0.03)'
+      };
     `};
   }
 `;
@@ -83,7 +86,7 @@ export const MenuItemTitle = styled.div`
   flex: 1;
 `;
 
-export const MenuItems = styled.div`
+export const MenuItems = styled.div<{ theme?: ITheme }>`
   flex: 1;
   padding-top: 4px;
   padding-bottom: 4px;
@@ -114,7 +117,7 @@ export const Close = styled.div`
   background: #fff;
 `;
 
-export const Icon = styled.div`
+export const Icon = styled.div<{ icon?: string; theme?: ITheme }>`
   margin-right: 12px;
   width: 50px;
   height: 50px;
@@ -128,7 +131,7 @@ export const Icon = styled.div`
   `};
 `;
 
-export const MenuItemIcon = styled.div`
+export const MenuItemIcon = styled.div<{ icon?: string; theme?: ITheme }>`
   margin-right: 12px;
   width: 21px;
   height: 21px;

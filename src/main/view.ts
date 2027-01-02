@@ -1,15 +1,13 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { BrowserView, app, ipcMain } from 'electron';
+import { BrowserView, app } from 'electron';
 import { URL } from 'url';
 import { getViewMenu } from './menus/view';
 import { AppWindow } from './windows';
 import { IHistoryItem, IBookmark } from '~/interfaces';
-import {
-  ERROR_PROTOCOL,
-  NETWORK_ERROR_HOST,
-  WEBUI_BASE_URL,
-} from '~/constants/files';
+import { WEBUI_BASE_URL } from '~/constants/files';
+import { getSecurityState, SecurityState } from '~/utils/security';
+import { getErrorPageScript, isCertificateError } from './error-page';
 import { NEWTAB_URL } from '~/constants/tabs';
 import {
   ZOOM_FACTOR_MIN,
@@ -34,13 +32,16 @@ export class View {
   public color = '';
   public incognito = false;
 
-  public errorURL = '';
-
-  private hasError = false;
-
   private readonly window: AppWindow;
 
   public bounds: any;
+
+  // Used to decide when the tab may sleep, see tab-sleep.ts.
+  public asleep = false;
+  public pinned = false;
+  public lastActive = Date.now();
+  private typed = false;
+  private playing = false;
 
   public lastHistoryId: string;
 
@@ -90,10 +91,7 @@ export class View {
 
     this.incognito = incognito;
 
-    this.webContents.userAgent = getUserAgentForURL(
-      this.webContents.userAgent,
-      '',
-    );
+    this.webContents.userAgent = getUserAgentForURL(app.userAgentFallback, '');
 
     (this.webContents as any).windowId = window.win.id;
 
@@ -110,8 +108,11 @@ export class View {
       },
     );
 
-    ipcMain.handle(`get-error-url-${this.id}`, async () => {
-      return this.errorURL;
+    this.webContents.on('before-input-event', (e, input) => {
+      const typing = input.key.length === 1 && !input.control && !input.meta;
+      const pasting =
+        input.key.toLowerCase() === 'v' && (input.control || input.meta);
+      if (input.type === 'keyDown' && (typing || pasting)) this.typed = true;
     });
 
     this.webContents.on('context-menu', (e, params) => {
@@ -135,6 +136,8 @@ export class View {
 
     this.webContents.addListener('did-navigate', async (e, url) => {
       this.browserView.setBackgroundColor('#FFFFFFFF');
+      this.typed = false;
+      this.emitSecurity(getSecurityState(url), url);
       this.emitEvent('did-navigate', url);
       await this.addHistoryItem(url);
       await this.updateURL(url);
@@ -168,8 +171,8 @@ export class View {
     });
 
     this.webContents.addListener('did-start-loading', async () => {
+      this.asleep = false;
       this.browserView.setBackgroundColor('#FFFFFFFF');
-      this.hasError = false;
       this.updateNavigationState();
       this.emitEvent('loading', true);
       await this.updateURL(this.webContents.getURL());
@@ -189,53 +192,55 @@ export class View {
       'did-start-navigation',
       (e, url, isInPlace, isMainFrame) => {
         if (!isMainFrame) return;
-        const newUA = getUserAgentForURL(this.webContents.userAgent, url);
+        const newUA = getUserAgentForURL(app.userAgentFallback, url);
         if (this.webContents.userAgent !== newUA) {
           this.webContents.userAgent = newUA;
         }
       },
     );
 
-    this.webContents.addListener(
-      'new-window',
-      async (e, url, frameName, disposition) => {
-        if (disposition === 'new-window') {
-          if (frameName === '_self') {
-            e.preventDefault();
-            await this.window.viewManager.selected.webContents.loadURL(url);
-          } else if (frameName === '_blank') {
-            e.preventDefault();
-            this.window.viewManager.create(
-              {
-                url,
-                active: true,
-              },
-              true,
-            );
-          }
-        } else if (disposition === 'foreground-tab') {
-          e.preventDefault();
-          this.window.viewManager.create({ url, active: true }, true);
-        } else if (disposition === 'background-tab') {
-          e.preventDefault();
-          this.window.viewManager.create({ url, active: true }, true);
-        }
-      },
-    );
+    this.webContents.setWindowOpenHandler(({ url, frameName, disposition }) => {
+      if (disposition === 'new-window' && frameName === '_self') {
+        this.window.viewManager.selected.webContents.loadURL(url);
+        return { action: 'deny' };
+      }
 
+      if (
+        (disposition === 'new-window' && frameName === '_blank') ||
+        disposition === 'foreground-tab' ||
+        disposition === 'background-tab'
+      ) {
+        this.window.viewManager.create({ url, active: true }, true);
+        return { action: 'deny' };
+      }
+
+      return { action: 'allow' };
+    });
+
+    // Certificate errors arrive here too, as Electron rejects them by default.
     this.webContents.addListener(
       'did-fail-load',
       async (e, errorCode, errorDescription, validatedURL, isMainFrame) => {
         console.error(errorCode, errorDescription, validatedURL, isMainFrame);
         // ignore -3 (ABORTED) - An operation was aborted (due to user action).
         if (isMainFrame && errorCode !== -3) {
-          this.errorURL = validatedURL;
+          // Otherwise the error page's title and address are written over the
+          // previous page's history entry.
+          this.lastHistoryId = '';
 
-          this.hasError = true;
-
-          await this.webContents.loadURL(
-            `${ERROR_PROTOCOL}://${NETWORK_ERROR_HOST}/${errorCode}`,
+          this.emitSecurity(
+            isCertificateError(errorCode) ? 'insecure' : 'none',
+            validatedURL,
           );
+
+          try {
+            await this.webContents.executeJavaScript(
+              getErrorPageScript(errorCode, errorDescription, validatedURL),
+            );
+          } catch (err) {
+            // The tab was closed or navigated away.
+            console.error(err);
+          }
         }
       },
     );
@@ -281,33 +286,13 @@ export class View {
       }
     });
 
-    const { object: settings } = Application.instance.settings;
-    if (settings.ignoreCertificate == false) {
-      app.commandLine.appendSwitch('ignore-certificate-errors');
-      this.webContents.addListener(
-        'certificate-error',
-        async (
-          event: Electron.Event,
-          url: string,
-          error: string,
-          certificate: Electron.Certificate,
-          callback: Function,
-        ) => {
-          event.preventDefault();
-          this.errorURL = url;
-          await this.webContents.loadURL(
-            `${ERROR_PROTOCOL}://${NETWORK_ERROR_HOST}/${error}`,
-          );
-          callback(false);
-        },
-      );
-    }
-
     this.webContents.addListener('media-started-playing', () => {
+      this.playing = true;
       this.emitEvent('media-playing', true);
     });
 
     this.webContents.addListener('media-paused', () => {
+      this.playing = false;
       this.emitEvent('media-paused', true);
     });
 
@@ -323,6 +308,31 @@ export class View {
       horizontal: false,
       vertical: false,
     });
+  }
+
+  public get state() {
+    const contents = this.webContents;
+
+    return {
+      url: contents.getURL(),
+      selected: this.isSelected,
+      asleep: this.asleep,
+      pinned: this.pinned,
+      loading: contents.isLoading(),
+      playing: this.playing || contents.isCurrentlyAudible(),
+      devTools: contents.isDevToolsOpened(),
+      typed: this.typed,
+      lastActive: this.lastActive,
+    };
+  }
+
+  // Reloads a sleeping tab when it is about to be shown.
+  public wake() {
+    this.lastActive = Date.now();
+    if (!this.asleep) return;
+
+    this.asleep = false;
+    this.webContents.reload();
   }
 
   public get webContents() {
@@ -350,8 +360,8 @@ export class View {
 
     if (this.window.viewManager.selectedId === this.id) {
       this.window.send('update-navigation-state', {
-        canGoBack: this.webContents.canGoBack(),
-        canGoForward: this.webContents.canGoForward(),
+        canGoBack: this.webContents.navigationHistory.canGoBack(),
+        canGoForward: this.webContents.navigationHistory.canGoForward(),
       });
       this.window.send('update-navigation-state-ui', {
         url: this.webContents.getURL(),
@@ -385,7 +395,6 @@ export class View {
     if (
       url !== this.lastUrl &&
       !url.startsWith(WEBUI_BASE_URL) &&
-      !url.startsWith(`${ERROR_PROTOCOL}://`) &&
       !this.incognito
     ) {
       const historyItem: IHistoryItem = {
@@ -417,7 +426,7 @@ export class View {
   public updateURL = async (url: string) => {
     if (this.lastUrl === url) return;
 
-    this.emitEvent('url-updated', this.hasError ? this.errorURL : url);
+    this.emitEvent('url-updated', url);
 
     this.lastUrl = url;
 
@@ -432,11 +441,14 @@ export class View {
     this.updateUIpage(url);
   };
 
+  // The address is sent too, so the toolbar never shows one site's state
+  // beside another site's address.
+  private emitSecurity(state: SecurityState, url: string) {
+    this.emitEvent('security-updated', { state, url });
+  }
+
   public updateUIpage(url: string) {
-    this.window.send(
-      'is-ui-page',
-      url.startsWith(WEBUI_BASE_URL) || url.startsWith(NETWORK_ERROR_HOST),
-    );
+    this.window.send('is-ui-page', url.startsWith(WEBUI_BASE_URL));
   }
 
   public updateBookmark() {

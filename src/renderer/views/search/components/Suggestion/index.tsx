@@ -13,6 +13,7 @@ import {
   Url,
 } from './style';
 import { ISuggestion } from '~/interfaces';
+import { getSearchUrl } from '~/utils';
 import store from '../../store';
 import { ipcRenderer } from 'electron';
 import { IconProp } from '@fortawesome/fontawesome-svg-core';
@@ -37,7 +38,7 @@ const onClick = (suggestion: ISuggestion) => () => {
   let url = suggestion.isSearch ? suggestion.primaryText : suggestion.url;
 
   if (suggestion.isSearch) {
-    url = store.searchEngine.url.replace('%s', url);
+    url = getSearchUrl(store.searchEngine.url, url);
   } else if (url.indexOf('://') === -1) {
     url = `http://${url}`;
   }

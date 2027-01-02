@@ -97,6 +97,8 @@ const config = {
 
   externals: {
     keytar: `require('keytar')`,
+    // Loaded from node_modules at runtime so that it can locate its preload script.
+    '@ghostery/adblocker-electron': 'require("@ghostery/adblocker-electron")',
     electron: 'require("electron")',
     fs: 'require("fs")',
     os: 'require("os")',

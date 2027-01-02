@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, BrowserWindow } from 'electron';
+import { BrowserWindow } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import {
   DIALOG_MIN_HEIGHT,
   DIALOG_MARGIN_TOP,

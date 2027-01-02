@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { session, ipcMain } from 'electron';
+import { session, shell } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { getPath, makeId } from '~/utils';
 import { promises, existsSync } from 'fs';
 import { resolve, basename, parse, extname } from 'path';
@@ -12,11 +13,9 @@ import { parseCrx } from '~/utils/crx';
 import { pathExists } from '~/utils/files';
 import { extractZip } from '~/utils/zip';
 import { requestPermission } from './dialogs/permissions';
-import * as rimraf from 'rimraf';
-import { promisify } from 'util';
+import { confirmExtensionInstall } from './extension-install';
+import { rimraf } from 'rimraf';
 import { ElectronChromeExtensions } from 'electron-chrome-extensions';
-
-const rf = promisify(rimraf);
 
 export class SessionsService {
   public view = session.fromPartition('persist:view');
@@ -28,6 +27,8 @@ export class SessionsService {
   public extensionsLoaded = false;
 
   public extensions: Electron.Extension[] = [];
+
+  private downloads: (IDownloadItem & { incognito: boolean })[] = [];
 
   public constructor() {
     registerProtocol(this.view);
@@ -71,7 +72,11 @@ export class SessionsService {
               query: {
                 url: hostname,
                 permission,
-                mediaTypes: JSON.stringify(details.mediaTypes) || '',
+                mediaTypes:
+                  JSON.stringify(
+                    (details as Electron.MediaAccessPermissionRequest)
+                      .mediaTypes,
+                  ) || '',
               },
             });
 
@@ -92,7 +97,11 @@ export class SessionsService {
                   url: hostname,
                   permission,
                   type: response ? 1 : 2,
-                  mediaTypes: JSON.stringify(details.mediaTypes) || '',
+                  mediaTypes:
+                    JSON.stringify(
+                      (details as Electron.MediaAccessPermissionRequest)
+                        .mediaTypes,
+                    ) || '',
                 },
               });
             } else {
@@ -120,19 +129,42 @@ export class SessionsService {
       Application.instance.dialogs.getDynamic('downloads-dialog')?.browserView
         ?.webContents;
 
-    const downloads: IDownloadItem[] = [];
+    // There is no downloads page yet, so the menu opens the folder.
+    ipcMain.handle('open-downloads-folder', () =>
+      shell.openPath(Application.instance.settings.object.downloadsPath),
+    );
 
+    // Incognito downloads are kept out of normal windows, and the reverse.
     ipcMain.handle('get-downloads', () => {
-      return downloads;
+      const incognito = !!Application.instance.windows.current?.incognito;
+      return this.downloads.filter((x) => x.incognito === incognito);
     });
 
+    const sendToDialog = (
+      incognito: boolean,
+      channel: string,
+      ...args: any[]
+    ) => {
+      if (!!Application.instance.windows.current?.incognito !== incognito) {
+        return undefined;
+      }
+      const dialog = downloadsDialog();
+      dialog?.send(channel, ...args);
+      return dialog;
+    };
+
     // TODO(sentialx): clean up the download listeners
-    this.view.on('will-download', (event, item, webContents) => {
+    const onTabDownload = (
+      incognito: boolean,
+      item: Electron.DownloadItem,
+      webContents: Electron.WebContents,
+    ) => {
       const fileName = item.getFilename();
       const id = makeId(32);
-      const window = Application.instance.windows.findByBrowserView(
-        webContents.id,
-      );
+      // A tab opened only for a download may already have closed.
+      const window =
+        Application.instance.windows.findByBrowserView(webContents?.id) ??
+        Application.instance.windows.current;
 
       if (!Application.instance.settings.object.downloadsDialog) {
         const downloadsPath =
@@ -149,11 +181,11 @@ export class SessionsService {
         item.savePath = savePath;
       }
 
-      const downloadItem = getDownloadItem(item, id);
-      downloads.push(downloadItem);
+      const downloadItem = { ...getDownloadItem(item, id), incognito };
+      this.downloads.push(downloadItem);
 
-      downloadsDialog()?.send('download-started', downloadItem);
-      window.send('download-started', downloadItem);
+      sendToDialog(incognito, 'download-started', downloadItem);
+      window?.send('download-started', downloadItem);
 
       item.on('updated', (event, state) => {
         if (state === 'interrupted') {
@@ -166,20 +198,24 @@ export class SessionsService {
 
         const data = getDownloadItem(item, id);
 
-        downloadsDialog()?.send('download-progress', data);
-        window.send('download-progress', data);
+        sendToDialog(incognito, 'download-progress', data);
+        window?.send('download-progress', data);
 
         Object.assign(downloadItem, data);
       });
       item.once('done', async (event, state) => {
         if (state === 'completed') {
-          const dialog = downloadsDialog();
-          dialog?.send('download-completed', id);
-          window.send('download-completed', id, !!dialog);
+          const dialog = sendToDialog(incognito, 'download-completed', id);
+          window?.send('download-completed', id, !!dialog);
 
           downloadItem.completed = true;
 
-          if (process.env.ENABLE_EXTENSIONS && extname(fileName) === '.crx') {
+          // Extensions are not loaded in incognito, so are not added from it.
+          if (
+            process.env.ENABLE_EXTENSIONS &&
+            !incognito &&
+            extname(fileName) === '.crx'
+          ) {
             const crxBuf = await promises.readFile(item.savePath);
             const crxInfo = parseCrx(crxBuf);
 
@@ -196,9 +232,16 @@ export class SessionsService {
               return;
             }
 
-            await extractZip(crxInfo.zip, path);
+            // Any website can start a download, so nothing is installed unless
+            // the user agrees to it.
+            const confirmed = await confirmExtensionInstall(
+              window.win,
+              crxInfo.zip,
+              item.getURL(),
+            );
+            if (!confirmed) return;
 
-            const extension = await this.view.loadExtension(path);
+            await extractZip(crxInfo.zip, path);
 
             if (crxInfo.publicKey) {
               const manifest = JSON.parse(
@@ -213,13 +256,25 @@ export class SessionsService {
               );
             }
 
+            // Loaded after the key is written: without it the extension gets a
+            // temporary id, which changes on the next start.
+            const extension = await this.view.extensions.loadExtension(path);
+            this.extensions.push(extension);
+
             window.send('load-browserAction', extension);
           }
         } else {
           console.log(`Download failed: ${state}`);
         }
       });
-    });
+    };
+
+    this.view.on('will-download', (event, item, webContents) =>
+      onTabDownload(false, item, webContents),
+    );
+    this.viewIncognito.on('will-download', (event, item, webContents) =>
+      onTabDownload(true, item, webContents),
+    );
 
     session.defaultSession.on('will-download', (event, item, webContents) => {
       const id = makeId(32);
@@ -227,10 +282,11 @@ export class SessionsService {
         (x) => x && x.webContents.id === webContents.id,
       );
 
-      const downloadItem = getDownloadItem(item, id);
-      downloads.push(downloadItem);
+      const incognito = !!window?.incognito;
+      const downloadItem = { ...getDownloadItem(item, id), incognito };
+      this.downloads.push(downloadItem);
 
-      downloadsDialog()?.send('download-started', downloadItem);
+      sendToDialog(incognito, 'download-started', downloadItem);
       window.send('download-started', downloadItem);
 
       item.on('updated', (event, state) => {
@@ -246,13 +302,12 @@ export class SessionsService {
 
         Object.assign(downloadItem, data);
 
-        downloadsDialog()?.send('download-progress', data);
+        sendToDialog(incognito, 'download-progress', data);
         window.send('download-progress', data);
       });
       item.once('done', async (event, state) => {
-        const dialog = downloadsDialog();
         if (state === 'completed') {
-          dialog?.send('download-completed', id);
+          const dialog = sendToDialog(incognito, 'download-completed', id);
           window.send('download-completed', id, !!dialog);
 
           downloadItem.completed = true;
@@ -277,17 +332,19 @@ export class SessionsService {
 
     ses.clearStorageData({
       storages: [
-        'appcache',
         'cookies',
         'filesystem',
         'indexdb',
         'localstorage',
         'shadercache',
-        'websql',
         'serviceworkers',
         'cachestorage',
       ],
     });
+  }
+
+  public forgetIncognitoDownloads() {
+    this.downloads = this.downloads.filter((x) => !x.incognito);
   }
 
   public unloadIncognitoExtensions() {
@@ -311,7 +368,7 @@ export class SessionsService {
     for (const dir of dirs) {
       try {
         const path = resolve(extensionsPath, dir);
-        const extension = await context.loadExtension(path);
+        const extension = await context.extensions.loadExtension(path);
 
         this.extensions.push(extension);
 
@@ -333,12 +390,12 @@ export class SessionsService {
   async uninstallExtension(id: string) {
     if (!process.env.ENABLE_EXTENSIONS) return;
 
-    const extension = this.view.getExtension(id);
+    const extension = this.view.extensions.getExtension(id);
     if (!extension) return;
 
-    await this.view.removeExtension(id);
+    this.view.extensions.removeExtension(id);
 
-    await rf(extension.path);
+    await rimraf(extension.path);
   }
 
   public onCreateTab = async (details: chrome.tabs.CreateProperties) => {

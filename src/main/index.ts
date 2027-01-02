@@ -1,8 +1,9 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { ipcMain, app, webContents } from 'electron';
+import { ipcMain as electronIpcMain, app, webContents } from 'electron';
+import { ipcMain } from './ipc';
 import { setIpcMain } from '@wexond/rpc-electron';
-setIpcMain(ipcMain);
+setIpcMain(electronIpcMain);
 
 require('@electron/remote/main').initialize();
 
@@ -12,10 +13,15 @@ if (process.env.NODE_ENV === 'development') {
 
 import { platform } from 'os';
 import { Application } from './application';
+import { getUserAgentForURL } from './user-agent';
 
 export const isNightly = app.name === 'fifo-nightly';
 
 app.name = isNightly ? 'Fifo Nightly' : 'Fifo';
+
+// Applies to everything that has no user agent of its own, including service
+// workers and popup windows.
+app.userAgentFallback = getUserAgentForURL(app.userAgentFallback, '');
 
 (process.env as any)['ELECTRON_DISABLE_SECURITY_WARNINGS'] = true;
 
@@ -29,7 +35,7 @@ if (process.env.NODE_ENV === 'development') {
   app.commandLine.appendSwitch('remote-debugging-port', '9222');
 }
 
-ipcMain.setMaxListeners(0);
+electronIpcMain.setMaxListeners(0);
 
 const application = Application.instance;
 (async () => {
@@ -59,7 +65,11 @@ ipcMain.handle(
   async (e, { webContentsId, method, args = [] }) => {
     try {
       const wc = webContents.fromId(webContentsId);
-      const result = (wc as any)[method](...args);
+      // History navigation lives on webContents.navigationHistory.
+      const target: any = /^(can)?go(Back|Forward)$/i.test(method)
+        ? wc.navigationHistory
+        : wc;
+      const result = target[method](...args);
 
       if (result) {
         if (result instanceof Promise) {

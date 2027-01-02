@@ -13,6 +13,7 @@ export type SettingsSection =
   | 'autofill'
   | 'address-bar'
   | 'privacy'
+  | 'secure-dns'
   | 'permissions'
   | 'startup'
   | 'language'

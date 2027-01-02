@@ -10,7 +10,7 @@ import {
   DIALOG_BORDER_RADIUS,
 } from '~/renderer/mixins/dialogs';
 
-export const StyledApp = styled.div`
+export const StyledApp = styled.div<{ theme?: ITheme }>`
   margin: 16px;
   margin-top: 3px;
   box-shadow: ${DIALOG_BOX_SHADOW};
@@ -32,7 +32,7 @@ export const StyledFind = styled.div`
   display: flex;
 `;
 
-export const SearchIcon = styled.div`
+export const SearchIcon = styled.div<{ theme?: ITheme }>`
   min-width: 16px;
   height: 16px;
   ${centerIcon()};
@@ -57,7 +57,11 @@ export const Input = styled.input`
   color: inherit;
 `;
 
-export const Button = styled.div`
+export const Button = styled.div<{
+  size: number;
+  icon: string;
+  theme?: ITheme;
+}>`
   ${({
     size,
     icon,

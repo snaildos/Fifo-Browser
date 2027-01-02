@@ -2,7 +2,7 @@
 
 import styled, { css } from 'styled-components';
 
-export const StyledSuggestions = styled.div`
+export const StyledSuggestions = styled.div<{ visible: boolean }>`
   width: 100%;
   overflow: hidden;
   ${({ visible }: { visible: boolean }) => css`

@@ -1,6 +1,7 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { dialog, ipcMain } from 'electron';
+import { dialog } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { View } from './view';
 import { AppWindow } from './windows';
 import { WEBUI_BASE_URL } from '~/constants/files';
@@ -46,6 +47,11 @@ export class ViewManager extends EventEmitter {
       return options.map((option: any) => {
         return this.create(option, false, false).id;
       });
+    });
+
+    ipcMain.on(`pin-view-${id}`, (e, tabId: number, pinned: boolean) => {
+      const view = this.views.get(tabId);
+      if (view) view.pinned = pinned;
     });
 
     ipcMain.on(`add-tab-${id}`, (e, details) => {
@@ -189,10 +195,12 @@ export class ViewManager extends EventEmitter {
 
     const { webContents } = view.browserView;
     const { id } = view;
+    view.pinned = !!details.pinned;
 
     this.views.set(id, view);
 
-    if (process.env.ENABLE_EXTENSIONS) {
+    // Extensions only run in the normal session, and refuse other tabs.
+    if (process.env.ENABLE_EXTENSIONS && !this.incognito) {
       Application.instance.sessions.chromeExtensions.addTab(
         webContents,
         this.window.win,
@@ -219,13 +227,16 @@ export class ViewManager extends EventEmitter {
   }
 
   public async select(id: number, focus = true) {
-    console.trace();
     const { selected } = this;
     const view = this.views.get(id);
     if (!view) {
       return;
     }
     this.selectedId = id;
+
+    // The tab being left starts counting as inactive from now.
+    if (selected) selected.lastActive = Date.now();
+    view.wake();
 
     if (selected) {
       this.window.win.removeBrowserView(selected.browserView);
@@ -245,9 +256,16 @@ export class ViewManager extends EventEmitter {
 
     await this.fixBounds();
 
+    // Another tab may have been selected while waiting.
+    if (this.selectedId !== id) return;
+
     view.updateNavigationState();
 
-    Application.instance.sessions.chromeExtensions.selectTab(view.webContents);
+    if (process.env.ENABLE_EXTENSIONS && !this.incognito) {
+      Application.instance.sessions.chromeExtensions.selectTab(
+        view.webContents,
+      );
+    }
     this.emit('activated', id);
 
     // TODO: this.emitZoomUpdate(false);

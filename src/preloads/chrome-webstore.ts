@@ -1,87 +1,53 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+export const CHROME_WEBSTORE_HOST = 'chromewebstore.google.com';
+
+const BUTTON_ID = 'fifo-add-extension';
+
+const getDownloadURL = (id: string) => {
+  const version = navigator.userAgent.match(/Chrom(?:e|ium)\/(\d+\.\d+)/)[1];
+
+  return `https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx2,crx3&prodversion=${version}&x=id%3D${id}%26installsource%3Dondemand%26uc`;
+};
+
+// Extension pages are /detail/<name>/<id>, where the id is 32 letters a to p.
+const getExtensionId = () =>
+  window.location.pathname.match(/^\/detail\/(?:[^/]+\/)?([a-p]{32})\/?$/)?.[1];
+
+// The store's markup changes often, so the button floats over the page rather
+// than depending on it. It is built without innerHTML, which the store blocks.
+const createButton = () => {
+  const button = document.createElement('button');
+
+  button.id = BUTTON_ID;
+  button.type = 'button';
+  button.textContent = 'Add to Fifo';
+  button.style.cssText =
+    'position:fixed;right:24px;bottom:24px;z-index:2147483647;padding:14px 28px;border:0;border-radius:24px;background:#1a73e8;color:#fff;font:600 15px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,0.3)';
+
+  button.addEventListener('click', (e) => {
+    // Ignore clicks made by scripts, only the user may start an install.
+    const id = getExtensionId();
+    if (e.isTrusted && id) window.location.href = getDownloadURL(id);
+  });
+
+  return button;
+};
+
 export const injectChromeWebstoreInstallButton = () => {
-  const baseUrl =
-    'https://clients2.google.com/service/update2/crx?response=redirect&acceptformat=crx2,crx3&prodversion=%VERSION&x=id%3D%ID%26installsource%3Dondemand%26uc';
-  const ibText = 'Add to Fifo';
-  const ibTemplate =
-    '<div role="button" class="dd-Va g-c-wb g-eg-ua-Uc-c-za g-c-Oc-td-jb-oa g-c" aria-label="' +
-    ibText +
-    '" tabindex="0" style="user-select: none;"><div class="g-c-Hf"><div class="g-c-x"><div class="g-c-R  webstore-test-button-label">' +
-    ibText +
-    '</div></div></div></div>';
+  const update = () => {
+    const button = document.getElementById(BUTTON_ID);
 
-  function waitForCreation(selector: any, callback: any) {
-    const element = document.querySelector(selector);
-    if (element != null) {
-      callback(element);
-    } else {
-      setTimeout(() => {
-        waitForCreation(selector, callback);
-      }, 50);
+    if (!getExtensionId()) {
+      button?.remove();
+    } else if (!button) {
+      document.body.appendChild(createButton());
     }
-  }
+  };
 
-  waitForCreation('.h-F-f-k.F-f-k', (element: any) => {
-    element.addEventListener('DOMNodeInserted', (event: any) => {
-      if (event.relatedNode != element) return;
-
-      setTimeout(() => {
-        // eslint-disable-next-line @typescript-eslint/no-use-before-define
-        new (InstallButton as any)(
-          event.target.querySelector('.h-e-f-Ra-c.e-f-oh-Md-zb-k'),
-        );
-      }, 10);
-    });
+  // The store changes pages without reloading, so keep checking the address.
+  window.addEventListener('DOMContentLoaded', () => {
+    update();
+    setInterval(update, 500);
   });
-
-  document.addEventListener('DOMNodeInserted', () => {
-    setTimeout(() => {
-      // eslint-disable-next-line @typescript-eslint/no-use-before-define
-      Array.from(document.getElementsByClassName('a-na-d-K-ea')).forEach(
-        (el) => {
-          el.parentNode.removeChild(el);
-        },
-      );
-    }, 10);
-  });
-
-  function installPlugin(
-    id: string,
-    version = navigator.userAgent.match(/(?<=Chrom(e|ium)\/)\d+\.\d+/)[0],
-  ) {
-    window.location.href = baseUrl
-      .replace('%VERSION', version)
-      .replace('%ID', id);
-  }
-
-  function InstallButton(
-    this: any,
-    wrapper: any,
-    id = document.URL.match(/(?<=\/)(\w+)(\?|$)/)[1],
-  ) {
-    if (wrapper == null) return;
-    wrapper.innerHTML += ibTemplate;
-    this.DOM = wrapper.children[0];
-
-    /* Styling */
-    this.DOM.addEventListener('mouseover', () => {
-      this.DOM.className =
-        'dd-Va g-c-wb g-eg-ua-Uc-c-za g-c-0c-td-jb-oa g-c g-c-l';
-    });
-    this.DOM.addEventListener('mouseout', () => {
-      this.DOM.className = 'dd-Va g-c-wb g-eg-ua-Uc-c-za g-c-Oc-td-jb-oa g-c';
-    });
-    this.DOM.addEventListener('mousedown', () => {
-      this.DOM.className =
-        'dd-Va g-c-wb g-eg-ua-Uc-c-za g-c-Oc-td-jb-oa g-c g-c-Xc g-c-Sc-ci g-c-l g-c-Bd';
-    });
-    this.DOM.addEventListener('mouseup', () => {
-      this.DOM.className =
-        'dd-Va g-c-wb g-eg-ua-Uc-c-za g-c-0c-td-jb-oa g-c g-c-l';
-    });
-    this.DOM.addEventListener('click', () => {
-      installPlugin(id);
-    });
-  }
 };

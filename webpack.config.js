@@ -1,11 +1,9 @@
 /* eslint-disable */
 const { getConfig, dev } = require('./webpack.config.base');
 const { spawn, execSync } = require('child_process');
-const CopyPlugin = require('copy-webpack-plugin');
 const { BundleAnalyzerPlugin } = require('webpack-bundle-analyzer');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 
-let terser = require('terser');
 /* eslint-enable */
 
 let electronProcess;
@@ -20,22 +18,6 @@ const mainConfig = getConfig({
   entry: {
     main: './src/main',
   },
-
-  plugins: [
-    new CopyPlugin({
-      patterns: [
-        {
-          from: 'node_modules/@cliqz/adblocker-electron-preload/dist/preload.cjs.js',
-          to: 'preload.js',
-          transform: async (fileContent, path) => {
-            return (
-              await terser.minify(fileContent.toString())
-            ).code.toString();
-          },
-        },
-      ],
-    }),
-  ],
 });
 
 const preloadConfig = getConfig({
@@ -58,27 +40,50 @@ if (process.env.ENABLE_EXTENSIONS) {
     './src/preloads/extensions-preload';
 }
 
+// The main bundle compiles sooner than the dev server starts listening, and
+// Electron shows a blank window if it loads a page before then.
+const waitForDevServer = async () => {
+  for (;;) {
+    try {
+      await fetch('http://localhost:4444/app.html');
+      return;
+    } catch (e) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+};
+
+const restartElectron = () => {
+  if (electronProcess) {
+    try {
+      if (process.platform === 'win32') {
+        execSync(`taskkill /pid ${electronProcess.pid} /f /t`);
+      } else {
+        electronProcess.kill();
+      }
+
+      electronProcess = null;
+    } catch (e) {}
+  }
+
+  electronProcess = spawn('npm', ['start'], {
+    shell: true,
+    env: process.env,
+    stdio: 'inherit',
+  });
+};
+
 if (process.env.START === '1') {
+  let latestBuild = 0;
+
   mainConfig.plugins.push({
     apply: (compiler) => {
-      compiler.hooks.afterEmit.tap('AfterEmitPlugin', () => {
-        if (electronProcess) {
-          try {
-            if (process.platform === 'win32') {
-              execSync(`taskkill /pid ${electronProcess.pid} /f /t`);
-            } else {
-              electronProcess.kill();
-            }
+      compiler.hooks.afterEmit.tap('AfterEmitPlugin', async () => {
+        const build = ++latestBuild;
+        await waitForDevServer();
 
-            electronProcess = null;
-          } catch (e) {}
-        }
-
-        electronProcess = spawn('npm', ['start'], {
-          shell: true,
-          env: process.env,
-          stdio: 'inherit',
-        });
+        // A newer build while waiting takes care of the launch.
+        if (build === latestBuild) restartElectron();
       });
     },
   });

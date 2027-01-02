@@ -1,5 +1,6 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
+import { pathToFileURL } from 'url';
 import { BrowserWindow, app, dialog } from 'electron';
 import { writeFileSync, promises } from 'fs';
 import { resolve, join } from 'path';
@@ -151,6 +152,7 @@ export class AppWindow {
           1
       ) {
         Application.instance.sessions.clearCache('incognito');
+        Application.instance.sessions.forgetIncognitoDownloads();
         Application.instance.sessions.unloadIncognitoExtensions();
       }
 
@@ -170,7 +172,7 @@ export class AppWindow {
         await this.win.loadURL('http://localhost:4444/app.html');
       } else {
         await this.win.loadURL(
-          join('file://', app.getAppPath(), 'build/app.html'),
+          pathToFileURL(join(app.getAppPath(), 'build/app.html')).href,
         );
       }
     })();
@@ -195,13 +197,13 @@ export class AppWindow {
       this.send('html-fullscreen', false);
     });
 
-    this.win.on('scroll-touch-begin', () => {
-      this.send('scroll-touch-begin');
-    });
-
-    this.win.on('scroll-touch-end', () => {
-      this.viewManager.selected.send('scroll-touch-end');
-      this.send('scroll-touch-end');
+    this.win.webContents.on('input-event', (_, event) => {
+      if (event.type === 'gestureScrollBegin') {
+        this.send('scroll-touch-begin');
+      } else if (event.type === 'gestureScrollEnd') {
+        this.viewManager.selected.send('scroll-touch-end');
+        this.send('scroll-touch-end');
+      }
     });
 
     this.win.on('focus', () => {

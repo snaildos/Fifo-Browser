@@ -1,11 +1,13 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { app, ipcRenderer, webFrame } from 'electron';
+import { ipcRenderer, webFrame } from 'electron';
 
 import AutoComplete from './models/auto-complete';
-import { getTheme } from '~/utils/themes';
-import { ERROR_PROTOCOL, WEBUI_BASE_URL } from '~/constants/files';
-import { injectChromeWebstoreInstallButton } from './chrome-webstore';
+import { WEBUI_BASE_URL } from '~/constants/files';
+import {
+  CHROME_WEBSTORE_HOST,
+  injectChromeWebstoreInstallButton,
+} from './chrome-webstore';
 import { contextBridge } from 'electron';
 const tabId = ipcRenderer.sendSync('get-webcontents-id');
 
@@ -101,6 +103,23 @@ if (process.env.ENABLE_AUTOFILL) {
   window.addEventListener('mousedown', AutoComplete.onWindowMouseDown);
 }
 
+// ipcRenderer itself cannot be passed over the context bridge, so internal
+// pages receive plain functions wrapping the methods they use.
+const ipcBridge = {
+  send: (channel: string, ...args: any[]) => ipcRenderer.send(channel, ...args),
+  sendSync: (channel: string, ...args: any[]) =>
+    ipcRenderer.sendSync(channel, ...args),
+  invoke: (channel: string, ...args: any[]) =>
+    ipcRenderer.invoke(channel, ...args),
+  on: (channel: string, listener: (...args: any[]) => void) => {
+    // The event object is not forwarded, as it exposes ipcRenderer.
+    ipcRenderer.on(channel, (e, ...args) => listener({}, ...args));
+  },
+  setMaxListeners: (count: number) => {
+    ipcRenderer.setMaxListeners(count);
+  },
+};
+
 const postMsg = (data: any, res: any) => {
   window.postMessage(
     {
@@ -116,32 +135,23 @@ const hostname = window.location.href.substr(WEBUI_BASE_URL.length);
 
 if (
   process.env.ENABLE_EXTENSIONS &&
-  window.location.host === 'chrome.google.com'
+  window.location.host === CHROME_WEBSTORE_HOST
 ) {
   injectChromeWebstoreInstallButton();
 }
 
 const settings = ipcRenderer.sendSync('get-settings-sync');
-if (
-  window.location.href.startsWith(WEBUI_BASE_URL) ||
-  window.location.protocol === `${ERROR_PROTOCOL}:`
-) {
+if (window.location.href.startsWith(WEBUI_BASE_URL)) {
   (async function () {
     contextBridge.exposeInMainWorld('process', process);
     contextBridge.exposeInMainWorld('settings', settings);
     contextBridge.exposeInMainWorld('require', (id: string) => {
       if (id === 'electron') {
-        return { ipcRenderer, app };
+        return { ipcRenderer: ipcBridge };
       }
       return undefined;
     });
-    if (window.location.pathname.startsWith('//network-error')) {
-      contextBridge.exposeInMainWorld('theme', getTheme(settings.theme));
-      contextBridge.exposeInMainWorld(
-        'errorURL',
-        await ipcRenderer.invoke(`get-error-url-${tabId}`),
-      );
-    } else if (hostname.startsWith('history')) {
+    if (hostname.startsWith('history')) {
       contextBridge.exposeInMainWorld('getHistory', async () => {
         return await ipcRenderer.invoke(`history-get`);
       });
@@ -200,12 +210,12 @@ if (window.location.href.startsWith(WEBUI_BASE_URL)) {
     }
   });
 
-  // Unused as of v1.3.3
-  // ipcRenderer.on('update-settings', async (e, data) => {
-  //   await webFrame.executeJavaScript(
-  //     `window.updateSettings(${JSON.stringify(data)})`,
-  //   );
-  // });
+  ipcRenderer.on('update-settings', async (e, data) => {
+    await webFrame.executeJavaScript(
+      // Not defined until the page's store has loaded, or on pages without one.
+      `window.updateSettings?.(${JSON.stringify(data)})`,
+    );
+  });
 
   ipcRenderer.on('credentials-insert', (e, data) => {
     window.postMessage(

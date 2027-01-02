@@ -1,6 +1,8 @@
 /* Copyright (c) 2021-2022 SnailDOS */
 
-import { BrowserView, app, ipcMain, BrowserWindow } from 'electron';
+import { pathToFileURL } from 'url';
+import { BrowserView, app, BrowserWindow } from 'electron';
+import { ipcMain } from '~/main/ipc';
 import { join } from 'path';
 import { roundifyRectangle } from '../services/dialogs-service';
 
@@ -79,7 +81,7 @@ export class PersistentDialog {
         );
       } else {
         await this.webContents.loadURL(
-          join('file://', app.getAppPath(), `build/${this.name}.html`),
+          pathToFileURL(join(app.getAppPath(), `build/${this.name}.html`)).href,
         );
       }
     })();

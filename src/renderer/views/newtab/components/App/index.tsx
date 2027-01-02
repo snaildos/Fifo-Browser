@@ -26,8 +26,11 @@ import {
   ICON_EXTENSIONS,
 } from '~/renderer/constants/icons';
 import { WebUIStyle } from '~/renderer/mixins/default-styles';
-import { useQuery } from 'react-query';
-import { QueryClientProvider, QueryClient } from 'react-query';
+import {
+  useQuery,
+  QueryClientProvider,
+  QueryClient,
+} from '@tanstack/react-query';
 import { getWebUIURL } from '~/common/webui';
 
 const queryClient = new QueryClient();
@@ -46,7 +49,7 @@ const onTuneClick = () => {
 
 const onExtensionClick = () => {
   window.location.href =
-    'https://chrome.google.com/webstore/category/extensions';
+    'https://chromewebstore.google.com/category/extensions';
 };
 
 const Time = () => {
@@ -66,20 +69,50 @@ const Time = () => {
   );
 };
 
+// Weather codes as returned by wttr.in.
+const getWeatherIcon = (code: string) => {
+  if (code === '113') return '☀️';
+  if (code === '116') return '⛅';
+  if (['119', '122'].includes(code)) return '☁️';
+  if (['143', '248', '260'].includes(code)) return '🌫️';
+  if (['200', '386', '389', '392', '395'].includes(code)) return '⛈️';
+  if (
+    [
+      '179',
+      '227',
+      '230',
+      '323',
+      '326',
+      '329',
+      '332',
+      '335',
+      '338',
+      '368',
+      '371',
+    ].includes(code)
+  ) {
+    return '🌨️';
+  }
+  return '🌧️';
+};
+
 const Forecast = () => {
-  const { data: forecast } = useQuery(['weather'], async () => {
-    if (store.isweather == false) {
-      try {
-        const res = await (
-          await fetch(`https://wttr.in/?format=%c%20%C`)
-        ).text();
-        return res;
-      } catch {
-        return 'Failed to load weather :(';
+  const { data: forecast } = useQuery({
+    queryKey: ['weather'],
+    queryFn: async () => {
+      if (store.isweather == false) {
+        try {
+          const res = await fetch('https://wttr.in/?format=j1');
+          const data = await res.json();
+          const { weatherCode, weatherDesc } = data.current_condition[0];
+          return `${getWeatherIcon(weatherCode)} ${weatherDesc[0].value.trim()}`;
+        } catch {
+          return 'Failed to load weather :(';
+        }
+      } else {
+        return 'Weather disabled';
       }
-    } else {
-      return 'Weather disabled';
-    }
+    },
   });
 
   return (
@@ -95,7 +128,7 @@ const Forecast = () => {
 };
 
 export default observer(() => {
-  if (store.settings.notnew = !false) {
+  if (store.settings.notnew != false) {
     window.location.replace(getWebUIURL('welcome'));
   } else {
     if (store.settings.changelog != '1.3.3') {

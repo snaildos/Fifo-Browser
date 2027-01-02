@@ -7,7 +7,7 @@ import {
   DIALOG_BORDER_RADIUS,
 } from '~/renderer/mixins/dialogs';
 
-export const StyledApp = styled.div`
+export const StyledApp = styled.div<{ theme?: ITheme }>`
   margin: 16px;
   padding: 16px;
   box-shadow: ${DIALOG_BOX_SHADOW};
